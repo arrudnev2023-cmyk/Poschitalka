@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>СкладПро v2 — Учет, Приемка, Сканер и Перенос базы</title>
+  <title>СкладПро v3 — Приемка, Отгрузка/Заказы, Сканер и Перенос базы</title>
   <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
   <style>
     :root {
@@ -39,10 +39,7 @@
       --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
@@ -53,7 +50,6 @@
       line-height: 1.45;
     }
 
-    /* Header */
     .app-header {
       position: sticky;
       top: 0;
@@ -73,7 +69,7 @@
       align-items: center;
       gap: 10px;
       font-weight: 800;
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       letter-spacing: -0.02em;
     }
 
@@ -95,22 +91,11 @@
       background: var(--info-bg);
       padding: 2px 6px;
       border-radius: 6px;
-      margin-left: 2px;
     }
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .desktop-nav { display: none; gap: 4px; flex-wrap: wrap; }
 
-    /* Desktop Nav */
-    .desktop-nav {
-      display: none;
-      gap: 4px;
-    }
-
-    @media (min-width: 920px) {
+    @media (min-width: 980px) {
       body { padding-bottom: 24px; }
       .desktop-nav { display: flex; }
       .mobile-nav { display: none !important; }
@@ -120,29 +105,21 @@
       border: none;
       background: transparent;
       color: var(--text-muted);
-      padding: 8px 11px;
+      padding: 8px 10px;
       border-radius: 8px;
       font-weight: 600;
-      font-size: 0.87rem;
+      font-size: 0.85rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       transition: all 0.15s ease;
       white-space: nowrap;
     }
 
-    .nav-btn:hover {
-      background: var(--surface-2);
-      color: var(--text);
-    }
+    .nav-btn:hover { background: var(--surface-2); color: var(--text); }
+    .nav-btn.active { background: var(--info-bg); color: var(--primary); }
 
-    .nav-btn.active {
-      background: var(--info-bg);
-      color: var(--primary);
-    }
-
-    /* Mobile Bottom Nav */
     .mobile-nav {
       position: fixed;
       bottom: 0;
@@ -152,7 +129,7 @@
       background: var(--surface);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(7, 1fr);
       height: var(--nav-height);
       box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
     }
@@ -161,28 +138,15 @@
       flex-direction: column;
       justify-content: center;
       gap: 2px;
-      font-size: 0.62rem;
+      font-size: 0.58rem;
       padding: 4px 1px;
       border-radius: 0;
     }
 
-    .mobile-nav .nav-icon {
-      font-size: 1.15rem;
-      line-height: 1;
-    }
+    .mobile-nav .nav-icon { font-size: 1.1rem; line-height: 1; }
 
-    /* Layout & Views */
-    .container {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 14px;
-    }
-
-    .view {
-      display: none;
-      animation: fadeIn 0.16s ease;
-    }
-
+    .container { max-width: 1200px; margin: 0 auto; padding: 14px; }
+    .view { display: none; animation: fadeIn 0.16s ease; }
     .view.active { display: block; }
 
     @keyframes fadeIn {
@@ -192,7 +156,7 @@
 
     .page-title {
       margin: 0 0 14px;
-      font-size: 1.3rem;
+      font-size: 1.28rem;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -201,7 +165,6 @@
       gap: 10px;
     }
 
-    /* Cards & Grids */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -211,9 +174,8 @@
       margin-bottom: 14px;
     }
 
-    .card-highlight {
-      border-left: 4px solid var(--primary);
-    }
+    .card-highlight { border-left: 4px solid var(--primary); }
+    .card-success { border-left: 4px solid var(--success); }
 
     .stats-grid {
       display: grid;
@@ -235,25 +197,18 @@
     }
 
     .stat-label {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--text-muted);
       margin-bottom: 5px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.02em;
     }
 
-    .stat-value {
-      font-size: 1.45rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
+    .stat-value { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; }
     .stat-value.warn { color: var(--warning); }
     .stat-value.danger { color: var(--danger); }
     .stat-value.ok { color: var(--success); }
 
-    /* Buttons & Inputs */
     .btn {
       border: 1px solid var(--border);
       background: var(--surface);
@@ -305,7 +260,6 @@
       .toolbar { grid-template-columns: 2fr 1fr 1fr auto; }
     }
 
-    /* Tables */
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border);
@@ -313,11 +267,7 @@
       background: var(--surface);
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 660px;
-    }
+    table { width: 100%; border-collapse: collapse; min-width: 660px; }
 
     th, td {
       padding: 10px 12px;
@@ -330,7 +280,7 @@
       background: var(--surface-2);
       color: var(--text-muted);
       font-weight: 700;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       text-transform: uppercase;
       letter-spacing: 0.03em;
     }
@@ -352,24 +302,36 @@
     .badge-danger { background: var(--danger-bg); color: var(--danger); }
     .badge-info { background: var(--info-bg); color: var(--primary); }
 
-    /* Scanner */
     .scanner-box {
       width: 100%;
       max-width: 520px;
-      margin: 0 auto 14px;
+      margin: 0 auto 12px;
       border-radius: var(--radius);
       overflow: hidden;
       border: 2px dashed var(--border);
-      background: #000;
+      background: #0b1120;
       min-height: 220px;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       color: #cbd5e1;
+      padding: 8px;
     }
 
-    #qr-reader { width: 100% !important; border: none !important; }
-    #qr-reader video { border-radius: 8px; }
+    .scanner-box > div { width: 100% !important; border: none !important; }
+    .scanner-box video { width: 100% !important; max-height: 320px; object-fit: cover; border-radius: 8px; }
+
+    .cam-error-box {
+      background: var(--surface-2);
+      border: 1px solid var(--warning);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.86rem;
+      color: var(--text);
+      margin-top: 8px;
+      text-align: left;
+    }
 
     .scan-result-card {
       border-left: 4px solid var(--primary);
@@ -379,27 +341,7 @@
       margin-top: 12px;
     }
 
-    /* Reception Header */
-    .reception-banner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      background: var(--info-bg);
-      border: 1px solid rgba(37, 99, 235, 0.25);
-      margin-bottom: 14px;
-    }
-
-    /* Form Grid */
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
     @media (min-width: 640px) {
       .form-grid-2 { grid-template-columns: 1fr 1fr; }
       .form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
@@ -413,7 +355,6 @@
       margin-bottom: 5px;
     }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -448,7 +389,6 @@
 
     .modal-title { font-size: 1.12rem; font-weight: 800; margin: 0; }
 
-    /* Toast */
     #toast-container {
       position: fixed;
       top: 68px;
@@ -477,29 +417,16 @@
 
     .empty-state {
       text-align: center;
-      padding: 28px 16px;
+      padding: 26px 16px;
       color: var(--text-muted);
       font-size: 0.92rem;
     }
 
-    .pill-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
 
-    .sync-box {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-
-    @media (min-width: 720px) {
-      .sync-box { grid-template-columns: 1fr 1fr; }
-    }
+    .sync-box { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 720px) { .sync-box { grid-template-columns: 1fr 1fr; } }
 
     .sync-step {
       background: var(--surface-2);
@@ -508,10 +435,7 @@
       padding: 14px;
     }
 
-    .sync-step h4 {
-      margin: 0 0 6px;
-      font-size: 0.98rem;
-    }
+    .sync-step h4 { margin: 0 0 6px; font-size: 0.98rem; }
   </style>
 </head>
 <body>
@@ -520,12 +444,13 @@
     <div class="brand">
       <div class="brand-badge">📦</div>
       <span>СкладПро</span>
-      <span class="brand-ver">v2</span>
+      <span class="brand-ver">v3</span>
     </div>
 
     <nav class="desktop-nav" aria-label="Основная навигация">
       <button class="nav-btn active" data-view="dashboard">📊 Сводка</button>
       <button class="nav-btn" data-view="receiving">🚚 Приемка</button>
+      <button class="nav-btn" data-view="shipping">📦 Отгрузка / Заказы</button>
       <button class="nav-btn" data-view="stock">📋 База</button>
       <button class="nav-btn" data-view="scanner">📷 Сканер</button>
       <button class="nav-btn" data-view="movements">🔄 Журнал</button>
@@ -546,8 +471,9 @@
       <div class="page-title">
         <span>Сводка по складу</span>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-success" onclick="switchView('receiving')">🚚 Принять машину</button>
-          <button class="btn btn-primary" onclick="openProductModal()">+ Новый товар</button>
+          <button class="btn btn-success" onclick="switchView('receiving')">🚚 Приемка</button>
+          <button class="btn btn-primary" onclick="switchView('shipping')">📦 Отгрузка / Заказ</button>
+          <button class="btn" onclick="openProductModal()">+ Товар</button>
         </div>
       </div>
 
@@ -573,10 +499,10 @@
       <div class="card card-highlight">
         <h3 style="margin:0 0 8px;">Быстрые действия</h3>
         <div class="pill-row">
-          <button class="btn btn-success" onclick="switchView('receiving')">🚚 Приемка товара (накладная)</button>
-          <button class="btn btn-primary" onclick="switchView('scanner')">📷 Сканер / Пересчет</button>
-          <button class="btn" onclick="openMovementModal('out')">📤 Расход / Продажа</button>
-          <button class="btn" onclick="switchView('settings')">📲 Перенести базу на другой телефон</button>
+          <button class="btn btn-success" onclick="switchView('receiving')">🚚 Приемка машины</button>
+          <button class="btn btn-primary" onclick="switchView('shipping')">📦 Собрать и отправить заказ</button>
+          <button class="btn" onclick="switchView('scanner')">📷 Сканер / Пересчет</button>
+          <button class="btn" onclick="switchView('settings')">📲 Перенести базу</button>
         </div>
       </div>
 
@@ -591,13 +517,11 @@
       </div>
     </section>
 
-    <!-- 2. RECEIVING (ПРИЕМКА МАШИНЫ / НАКЛАДНАЯ) -->
+    <!-- 2. RECEIVING (ПРИЕМКА МАШИНЫ) -->
     <section id="view-receiving" class="view">
       <div class="page-title">
         <span>🚚 Приемка товара (приехала машина)</span>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-success" onclick="commitReception()">✅ Провести приемку (обновить остатки)</button>
-        </div>
+        <button class="btn btn-success" onclick="commitReception()">✅ Провести приемку</button>
       </div>
 
       <div class="card">
@@ -608,11 +532,11 @@
           </div>
           <div class="field">
             <label>Номер накладной / ТТН</label>
-            <input type="text" id="rec-doc" class="input" placeholder="Например: № 45 от 17.12" />
+            <input type="text" id="rec-doc" class="input" placeholder="Например: № 45" />
           </div>
           <div class="field">
             <label>Комментарий</label>
-            <input type="text" id="rec-note" class="input" placeholder="Состояние груза, пломба..." />
+            <input type="text" id="rec-note" class="input" placeholder="Примечание по грузу..." />
           </div>
         </div>
       </div>
@@ -620,23 +544,23 @@
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <h3 style="margin:0;">Добавить товар в приемку</h3>
-          <button class="btn btn-primary btn-sm" onclick="startReceptionScan()">📷 Сканировать в накладную</button>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary btn-sm" id="btn-rec-cam-start" onclick="startScannerFor('rec')">📷 Открыть камеру</button>
+            <button class="btn btn-danger btn-sm" id="btn-rec-cam-stop" onclick="stopAllScanners()" style="display:none;">⏹️ Закрыть</button>
+          </div>
         </div>
 
         <div id="rec-scanner-wrap" style="display:none; margin-bottom:12px;">
           <div class="scanner-box">
             <div id="rec-qr-reader"></div>
-          </div>
-          <div style="text-align:center;">
-            <button class="btn btn-danger btn-sm" onclick="stopReceptionScan()">⏹️ Закрыть камеру</button>
+            <div id="rec-cam-status" class="cam-error-box" style="display:none;"></div>
           </div>
         </div>
 
         <div class="form-grid form-grid-3" style="align-items:end;">
           <div class="field">
             <label>Поиск по названию, штрихкоду или SKU</label>
-            <input type="text" id="rec-search" class="input" placeholder="Введите название или штрихкод..." list="rec-products-datalist" />
-            <datalist id="rec-products-datalist"></datalist>
+            <input type="text" id="rec-search" class="input" placeholder="Введите название или штрихкод..." list="products-datalist" />
           </div>
           <div class="field">
             <label>Принятое количество</label>
@@ -651,22 +575,98 @@
 
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <h3 style="margin:0;">Список позиций в текущей приемке (<span id="rec-count">0</span>)</h3>
-          <div style="display:flex; gap:8px;">
-            <span class="badge badge-info" style="font-size:0.84rem; padding:6px 10px;">Итого единиц: <b id="rec-total-qty">0</b></span>
-            <button class="btn btn-sm" onclick="clearReceptionDraft()">Очистить черновик</button>
+          <h3 style="margin:0;">Позиции в приемке (<span id="rec-count">0</span>)</h3>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="badge badge-info" style="font-size:0.84rem; padding:6px 10px;">Итого: <b id="rec-total-qty">0</b></span>
+            <button class="btn btn-sm" onclick="clearReceptionDraft()">Очистить</button>
           </div>
         </div>
         <div id="reception-list"></div>
       </div>
 
       <div class="card">
-        <h3 style="margin:0 0 10px;">История проведенных приемок</h3>
+        <h3 style="margin:0 0 10px;">История приемок</h3>
         <div id="reception-history"></div>
       </div>
     </section>
 
-    <!-- 3. STOCK / CATALOG -->
+    <!-- 3. SHIPPING / ORDERS (ОТГРУЗКА И ЗАДАНИЯ НА СБОРКУ) -->
+    <section id="view-shipping" class="view">
+      <div class="page-title">
+        <span>📦 Отгрузка и формирование заказов</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-success" onclick="shipCurrentOrder()">🚀 Отправить заказ (списать остатки)</button>
+        </div>
+      </div>
+
+      <div class="card card-highlight">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h3 style="margin:0;">1. Задание на заказ (сколько чего надо)</h3>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary btn-sm" id="btn-ship-cam-start" onclick="startScannerFor('ship')">📷 Сканер при сборке</button>
+            <button class="btn btn-danger btn-sm" id="btn-ship-cam-stop" onclick="stopAllScanners()" style="display:none;">⏹️ Закрыть</button>
+          </div>
+        </div>
+
+        <div id="ship-scanner-wrap" style="display:none; margin-bottom:12px;">
+          <div class="scanner-box">
+            <div id="ship-qr-reader"></div>
+            <div id="ship-cam-status" class="cam-error-box" style="display:none;"></div>
+          </div>
+        </div>
+
+        <div class="form-grid form-grid-3" style="margin-bottom:12px;">
+          <div class="field">
+            <label>Клиент / Точка / Получатель</label>
+            <input type="text" id="ship-client" class="input" placeholder="Например: Магазин №2 / ИП Иванов" />
+          </div>
+          <div class="field">
+            <label>Номер заказа / Задания</label>
+            <input type="text" id="ship-order-num" class="input" placeholder="Например: ЗАКАЗ-108" />
+          </div>
+          <div class="field">
+            <label>Комментарий к отправке</label>
+            <input type="text" id="ship-note" class="input" placeholder="Доставка, самовывоз..." />
+          </div>
+        </div>
+
+        <div class="form-grid form-grid-3" style="align-items:end;">
+          <div class="field">
+            <label>Товар (название, штрихкод или SKU)</label>
+            <input type="text" id="ship-search" class="input" placeholder="Выберите или отсканируйте товар..." list="products-datalist" />
+          </div>
+          <div class="field">
+            <label>Нужно по заданию («Надо»)</label>
+            <input type="number" step="any" id="ship-need-qty" class="input" value="1" min="0.001" />
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary" onclick="addTaskToOrder()">+ В задание заказа</button>
+            <button class="btn" onclick="fillPickedToNeed()">Собрать всё по норме</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-success">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h3 style="margin:0;">2. Формирование и сборка заказа</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <span class="badge badge-info" style="padding:6px 10px;">Надо: <b id="ship-sum-need">0</b></span>
+            <span class="badge badge-ok" style="padding:6px 10px;">Собрано: <b id="ship-sum-picked">0</b></span>
+            <button class="btn btn-sm" onclick="copyOrderSummary()">📋 Текст заказа</button>
+            <button class="btn btn-sm" onclick="exportOrderJSON()">💾 Файл заказа (.json)</button>
+            <button class="btn btn-sm" onclick="clearOrderDraft()">Очистить</button>
+          </div>
+        </div>
+        <div id="shipping-order-list"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px;">3. Отправленные заказы</h3>
+        <div id="shipping-history"></div>
+      </div>
+    </section>
+
+    <!-- 4. STOCK / CATALOG -->
     <section id="view-stock" class="view">
       <div class="page-title">
         <span>База товаров и остатков</span>
@@ -675,9 +675,7 @@
 
       <div class="toolbar">
         <input type="search" id="search-input" class="input" placeholder="🔍 Поиск по названию, штрихкоду, артикулу..." />
-        <select id="filter-category">
-          <option value="">Все категории</option>
-        </select>
+        <select id="filter-category"><option value="">Все категории</option></select>
         <select id="filter-status">
           <option value="">Все остатки</option>
           <option value="low">Мало осталось</option>
@@ -704,24 +702,23 @@
         </table>
       </div>
       <div id="stock-empty" class="empty-state" style="display:none;">
-        База пуста или по фильтру ничего не найдено. Нажмите «+ Новый товар» или импортируйте файл базы во вкладке «Перенос / База».
+        База пуста или по фильтру ничего не найдено. Нажмите «+ Новый товар» или импортируйте базу во вкладке «Перенос / База».
       </div>
     </section>
 
-    <!-- 4. SCANNER & RECOUNT -->
+    <!-- 5. SCANNER & RECOUNT -->
     <section id="view-scanner" class="view">
-      <div class="page-title">
-        <span>Сканер штрихкодов и пересчет</span>
-      </div>
+      <div class="page-title"><span>Сканер штрихкодов и пересчет</span></div>
 
       <div class="card">
         <div class="scanner-box">
-          <div id="qr-reader"></div>
+          <div id="main-qr-reader"></div>
+          <div id="main-cam-status" class="cam-error-box" style="display:none;"></div>
         </div>
 
         <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:14px;">
-          <button class="btn btn-primary" id="btn-start-scan" onclick="startScanner()">▶️ Включить камеру</button>
-          <button class="btn btn-danger" id="btn-stop-scan" onclick="stopScanner()" style="display:none;">⏹️ Остановить</button>
+          <button class="btn btn-primary" id="btn-main-cam-start" onclick="startScannerFor('main')">▶️ Включить камеру</button>
+          <button class="btn btn-danger" id="btn-main-cam-stop" onclick="stopAllScanners()" style="display:none;">⏹️ Остановить</button>
         </div>
 
         <div class="form-grid form-grid-2" style="align-items:end;">
@@ -757,7 +754,7 @@
       </div>
     </section>
 
-    <!-- 5. MOVEMENTS JOURNAL -->
+    <!-- 6. MOVEMENTS JOURNAL -->
     <section id="view-movements" class="view">
       <div class="page-title">
         <span>Журнал операций</span>
@@ -771,11 +768,11 @@
         <select id="filter-mov-type">
           <option value="">Все типы операций</option>
           <option value="in">Приход / Приемка</option>
-          <option value="out">Расход</option>
+          <option value="out">Расход / Отгрузка</option>
           <option value="adjust">Пересчет / Корректировка</option>
           <option value="writeoff">Списание</option>
         </select>
-        <input type="search" id="filter-mov-search" class="input" placeholder="Поиск по товару, накладной или комментарию..." />
+        <input type="search" id="filter-mov-search" class="input" placeholder="Поиск по товару, заказу или комментарию..." />
         <button class="btn" onclick="exportMovementsCSV()">Экспорт CSV</button>
       </div>
 
@@ -796,34 +793,32 @@
       </div>
     </section>
 
-    <!-- 6. SETTINGS, BACKUP & SYNC BETWEEN PHONES -->
+    <!-- 7. SETTINGS, BACKUP & SYNC BETWEEN PHONES -->
     <section id="view-settings" class="view">
-      <div class="page-title">
-        <span>📲 Перенос базы между телефонами и бэкапы</span>
-      </div>
+      <div class="page-title"><span>📲 Перенос базы между телефонами и бэкапы</span></div>
 
       <div class="card card-highlight">
         <h3 style="margin:0 0 8px;">Как перенести всю базу на другой телефон</h3>
         <p style="color:var(--text-muted); margin:0 0 12px; font-size:0.9rem;">
-          Все данные хранятся локально в браузере (<b>localStorage</b>). Чтобы передать набитую базу (товары, остатки, категории, историю приемок) на второй телефон, используйте файл обмена <b>.json</b>:
+          Данные хранятся локально в браузере (<b>localStorage</b>). Выгрузите файл базы <b>.json</b> на первом телефоне, отправьте его на второй телефон и загрузите здесь.
         </p>
 
         <div class="sync-box">
           <div class="sync-step">
             <h4>1. На первом телефоне (Выгрузка)</h4>
             <p style="font-size:0.86rem; color:var(--text-muted); margin:0 0 10px;">
-              Скачайте файл базы или скопируйте его, затем отправьте в WhatsApp, Telegram или по почте на второй телефон.
+              Сохраните файл базы или отправьте его через мессенджер на второй телефон.
             </p>
             <div class="pill-row">
-              <button class="btn btn-primary" onclick="exportJSON()">💾 Скачать файл базы (.json)</button>
-              <button class="btn" onclick="shareDatabaseFile()">📤 Поделиться файлом</button>
+              <button class="btn btn-primary" onclick="exportJSON()">💾 Скачать базу (.json)</button>
+              <button class="btn" onclick="shareDatabaseFile()">📤 Поделиться</button>
             </div>
           </div>
 
           <div class="sync-step">
             <h4>2. На втором телефоне (Загрузка)</h4>
             <p style="font-size:0.86rem; color:var(--text-muted); margin:0 0 10px;">
-              Выберите режим, затем загрузите полученный файл <b>.json</b>. Можно полностью заменить базу или объединить.
+              Выберите режим импорта и загрузите файл <b>.json</b>.
             </p>
             <div class="field" style="margin-bottom:8px;">
               <label for="import-mode">Режим импорта</label>
@@ -843,8 +838,8 @@
       <div class="card">
         <h3 style="margin:0 0 8px;">Таблицы Excel (CSV)</h3>
         <div class="pill-row">
-          <button class="btn" onclick="exportCSV()">📊 Выгрузить остатки в CSV (Excel)</button>
-          <button class="btn" onclick="exportMovementsCSV()">📋 Выгрузить журнал операций в CSV</button>
+          <button class="btn" onclick="exportCSV()">📊 Выгрузить остатки в CSV</button>
+          <button class="btn" onclick="exportMovementsCSV()">📋 Выгрузить журнал в CSV</button>
         </div>
       </div>
 
@@ -869,10 +864,13 @@
 
   </main>
 
+  <datalist id="products-datalist"></datalist>
+
   <!-- Mobile Bottom Navigation -->
   <nav class="mobile-nav" aria-label="Мобильная навигация">
     <button class="nav-btn active" data-view="dashboard"><span class="nav-icon">📊</span><span>Сводка</span></button>
     <button class="nav-btn" data-view="receiving"><span class="nav-icon">🚚</span><span>Приемка</span></button>
+    <button class="nav-btn" data-view="shipping"><span class="nav-icon">📦</span><span>Заказы</span></button>
     <button class="nav-btn" data-view="stock"><span class="nav-icon">📋</span><span>База</span></button>
     <button class="nav-btn" data-view="scanner"><span class="nav-icon">📷</span><span>Сканер</span></button>
     <button class="nav-btn" data-view="movements"><span class="nav-icon">🔄</span><span>Журнал</span></button>
@@ -968,7 +966,7 @@
           </div>
           <div class="field">
             <label>Комментарий</label>
-            <input type="text" id="mov-note" class="input" placeholder="Например: Продажа или Инвентаризация" />
+            <input type="text" id="mov-note" class="input" placeholder="Комментарий к операции..." />
           </div>
         </div>
         <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
@@ -980,31 +978,30 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "skladpro_db_v2";
-    const APP_VERSION = "2.0";
+    const STORAGE_KEY = "skladpro_db_v3";
+    const APP_VERSION = "3.0";
 
     let db = {
       version: APP_VERSION,
       updatedAt: new Date().toISOString(),
       products: [],
       movements: [],
-      receptions: [], // проведенные накладные приемки
-      receptionDraft: [], // { productId, name, barcode, unit, qty }
+      receptions: [],
+      receptionDraft: [],
+      orderDraft: [], // { productId, name, barcode, unit, needQty, pickedQty }
+      shippedOrders: [],
       categories: ["Общее", "Продукты", "Хозтовары", "Инструмент", "Электроника"],
-      recountSession: [] // { productId, barcode, name, systemQty, countedQty }
+      recountSession: []
     };
 
-    let mainScanner = null;
-    let isMainScanning = false;
-    let recScanner = null;
-    let isRecScanning = false;
+    let activeScannerInstance = null;
+    let activeScannerTarget = null; // 'main' | 'rec' | 'ship'
     let lastScannedCode = "";
     let lastScannedTime = 0;
 
-    // --- INIT & STORAGE ---
     function loadDB() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("skladpro_db_v1");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("skladpro_db_v2") || localStorage.getItem("skladpro_db_v1");
         if (raw) {
           const parsed = JSON.parse(raw);
           db = {
@@ -1014,6 +1011,8 @@
             movements: Array.isArray(parsed.movements) ? parsed.movements : [],
             receptions: Array.isArray(parsed.receptions) ? parsed.receptions : [],
             receptionDraft: Array.isArray(parsed.receptionDraft) ? parsed.receptionDraft : [],
+            orderDraft: Array.isArray(parsed.orderDraft) ? parsed.orderDraft : [],
+            shippedOrders: Array.isArray(parsed.shippedOrders) ? parsed.shippedOrders : [],
             categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : ["Общее"],
             recountSession: Array.isArray(parsed.recountSession) ? parsed.recountSession : []
           };
@@ -1029,7 +1028,7 @@
         db.updatedAt = new Date().toISOString();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
       } catch (e) {
-        showToast("Ошибка сохранения (память браузера заполнена)", "error");
+        showToast("Ошибка сохранения в localStorage", "error");
       }
     }
 
@@ -1061,18 +1060,12 @@
       } catch (_) {}
     }
 
-    // --- NAVIGATION ---
     function switchView(viewName) {
+      stopAllScanners();
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       const target = document.getElementById("view-" + viewName);
       if (target) target.classList.add("active");
-
-      document.querySelectorAll(".nav-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.view === viewName);
-      });
-
-      if (viewName !== "scanner" && isMainScanning) stopScanner();
-      if (viewName !== "receiving" && isRecScanning) stopReceptionScan();
+      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.view === viewName));
       renderAll();
     }
 
@@ -1080,7 +1073,6 @@
       btn.addEventListener("click", () => switchView(btn.dataset.view));
     });
 
-    // --- THEME ---
     const themeToggle = document.getElementById("themeToggle");
     function applyTheme(theme) {
       document.documentElement.setAttribute("data-theme", theme);
@@ -1091,7 +1083,6 @@
       applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
     });
 
-    // --- MODALS ---
     function openModal(id) { document.getElementById(id).classList.add("open"); }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
@@ -1099,18 +1090,15 @@
       const filterCat = document.getElementById("filter-category");
       const prodCat = document.getElementById("prod-category");
       const curFilter = filterCat.value;
-
       filterCat.innerHTML = `<option value="">Все категории</option>` +
         db.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
       filterCat.value = curFilter;
-
       prodCat.innerHTML = db.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
     }
 
     function openProductModal(productId = null, prefill = "") {
       populateCategorySelects();
       document.getElementById("product-form").reset();
-
       if (productId) {
         const p = db.products.find(x => x.id === productId);
         if (!p) return;
@@ -1169,9 +1157,8 @@
         if (newProd.qty !== 0) {
           recordMovement("in", newProd, newProd.qty, 0, newProd.qty, "Начальный остаток");
         }
-        showToast("Товар добавлен в базу", "success");
+        showToast("Товар добавлен", "success");
       }
-
       saveDB();
       closeModal("product-modal");
       renderAll();
@@ -1189,13 +1176,13 @@
 
     function openMovementModal(defaultType = "in", productId = null) {
       if (db.products.length === 0) {
-        showToast("Сначала добавьте хотя бы один товар", "warn");
+        showToast("Сначала добавьте товар", "warn");
         openProductModal();
         return;
       }
       const sel = document.getElementById("mov-product");
       sel.innerHTML = db.products.map(p =>
-        `<option value="${p.id}">${escapeHtml(p.name)} (сейчас: ${p.qty} ${escapeHtml(p.unit)})</option>`
+        `<option value="${p.id}">${escapeHtml(p.name)} (остаток: ${p.qty} ${escapeHtml(p.unit)})</option>`
       ).join("");
       if (productId) sel.value = productId;
       document.getElementById("mov-type").value = defaultType;
@@ -1231,7 +1218,6 @@
       const productId = document.getElementById("mov-product").value;
       const qtyInput = parseFloat(document.getElementById("mov-qty").value);
       const note = document.getElementById("mov-note").value.trim();
-
       const p = db.products.find(x => x.id === productId);
       if (!p || isNaN(qtyInput)) return;
 
@@ -1251,7 +1237,6 @@
       renderAll();
     }
 
-    // --- RECEIVING (ПРИЕМКА МАШИНЫ) ---
     function findProductByQuery(query) {
       if (!query) return null;
       const q = query.trim().toLowerCase();
@@ -1262,18 +1247,122 @@
       ) || db.products.find(p => p.name.toLowerCase().includes(q));
     }
 
+    // --- UNIFIED CAMERA SCANNER FOR ALL TABS ---
+    async function stopAllScanners() {
+      const inst = activeScannerInstance;
+      activeScannerInstance = null;
+      activeScannerTarget = null;
+
+      ["main", "rec", "ship"].forEach(t => {
+        const wrap = document.getElementById(t + "-scanner-wrap");
+        const startBtn = document.getElementById("btn-" + t + "-cam-start");
+        const stopBtn = document.getElementById("btn-" + t + "-cam-stop");
+        if (wrap) wrap.style.display = "none";
+        if (startBtn) startBtn.style.display = "inline-flex";
+        if (stopBtn) stopBtn.style.display = "none";
+      });
+
+      if (inst) {
+        try {
+          if (inst.isScanning) {
+            await inst.stop();
+          }
+          await inst.clear();
+        } catch (_) {}
+      }
+    }
+
+    async function startScannerFor(target) {
+      await stopAllScanners();
+
+      if (typeof Html5Qrcode === "undefined") {
+        showToast("Библиотека сканера не загрузилась. Проверьте интернет.", "error");
+        return;
+      }
+
+      if (!window.isSecureContext && location.hostname !== "localhost") {
+        showToast("Камера в браузере работает только по HTTPS.", "error");
+        return;
+      }
+
+      const wrap = document.getElementById(target + "-scanner-wrap");
+      const readerId = target + "-qr-reader";
+      const statusBox = document.getElementById(target + "-cam-status");
+      const startBtn = document.getElementById("btn-" + target + "-cam-start");
+      const stopBtn = document.getElementById("btn-" + target + "-cam-stop");
+
+      wrap.style.display = "block";
+      statusBox.style.display = "none";
+      document.getElementById(readerId).innerHTML = "";
+      startBtn.style.display = "none";
+      stopBtn.style.display = "inline-flex";
+
+      const scanner = new Html5Qrcode(readerId);
+      activeScannerInstance = scanner;
+      activeScannerTarget = target;
+
+      const onSuccess = (decodedText) => {
+        const now = Date.now();
+        const code = String(decodedText || "").trim();
+        if (!code) return;
+        if (code === lastScannedCode && now - lastScannedTime < 1300) return;
+        lastScannedCode = code;
+        lastScannedTime = now;
+        playBeep();
+
+        if (target === "main") {
+          handleScannedCode(code);
+        } else if (target === "rec") {
+          const p = findProductByQuery(code);
+          if (p) {
+            addProductToReception(p, 1);
+          } else {
+            stopAllScanners();
+            openProductModal(null, code);
+          }
+        } else if (target === "ship") {
+          const p = findProductByQuery(code);
+          if (p) {
+            addOrIncrementOrderPick(p, 1);
+          } else {
+            showToast(`Штрихкод «${code}» не найден в базе`, "warn");
+          }
+        }
+      };
+
+      const camConfig = { fps: 12, qrbox: { width: 250, height: 150 } };
+
+      try {
+        await scanner.start({ facingMode: "environment" }, camConfig, onSuccess, () => {});
+      } catch (err1) {
+        try {
+          const cams = await Html5Qrcode.getCameras();
+          if (cams && cams.length) {
+            const backCam = cams.find(c => /back|rear|environment/i.test(c.label)) || cams[cams.length - 1];
+            await scanner.start(backCam.id, camConfig, onSuccess, () => {});
+          } else {
+            throw new Error("Камеры не найдены");
+          }
+        } catch (err2) {
+          statusBox.style.display = "block";
+          statusBox.innerHTML = `
+            <b>Не удалось открыть камеру:</b> ${escapeHtml(err2.message || err1.message || "доступ запрещен")}<br/>
+            Проверьте разрешение на камеру для сайта в настройках браузера и убедитесь, что другое приложение не занимает камеру.
+          `;
+          startBtn.style.display = "inline-flex";
+          stopBtn.style.display = "none";
+        }
+      }
+    }
+
+    // --- RECEIVING ---
     function addToReceptionFromInput() {
       const q = document.getElementById("rec-search").value.trim();
       const qty = parseFloat(document.getElementById("rec-qty").value) || 1;
-      if (!q) {
-        showToast("Введите название или штрихкод товара", "warn");
-        return;
-      }
+      if (!q) { showToast("Введите название или штрихкод", "warn"); return; }
       const p = findProductByQuery(q);
       if (!p) {
-        if (confirm(`Товар «${q}» не найден в базе. Создать новый товар?`)) {
-          openProductModal(null, q);
-        }
+        if (confirm(`Товар «${q}» не найден. Создать новый?`)) openProductModal(null, q);
         return;
       }
       addProductToReception(p, qty);
@@ -1283,20 +1372,11 @@
 
     function addProductToReception(prod, qty = 1) {
       const existing = db.receptionDraft.find(item => item.productId === prod.id);
-      if (existing) {
-        existing.qty = Number((existing.qty + qty).toFixed(3));
-      } else {
-        db.receptionDraft.unshift({
-          productId: prod.id,
-          name: prod.name,
-          barcode: prod.barcode || "",
-          unit: prod.unit || "шт",
-          qty: Number(qty.toFixed(3))
-        });
-      }
+      if (existing) existing.qty = Number((existing.qty + qty).toFixed(3));
+      else db.receptionDraft.unshift({ productId: prod.id, name: prod.name, barcode: prod.barcode || "", unit: prod.unit || "шт", qty: Number(qty.toFixed(3)) });
       saveDB();
       renderReception();
-      showToast(`Добавлено в приемку: ${prod.name} (+${qty})`, "success");
+      showToast(`В приемку: ${prod.name} (+${qty})`, "success");
     }
 
     function setReceptionItemQty(productId, val) {
@@ -1314,23 +1394,18 @@
     }
 
     function clearReceptionDraft() {
-      if (!db.receptionDraft.length) return;
-      if (!confirm("Очистить текущий черновик приемки?")) return;
+      if (!db.receptionDraft.length || !confirm("Очистить черновик приемки?")) return;
       db.receptionDraft = [];
       saveDB();
       renderReception();
     }
 
     function commitReception() {
-      if (!db.receptionDraft.length) {
-        showToast("В накладной приемки пока нет ни одного товара", "warn");
-        return;
-      }
+      if (!db.receptionDraft.length) { showToast("Список приемки пуст", "warn"); return; }
       const supplier = document.getElementById("rec-supplier").value.trim() || "Не указан";
       const docNum = document.getElementById("rec-doc").value.trim() || "Без номера";
       const note = document.getElementById("rec-note").value.trim();
-
-      if (!confirm(`Провести приемку (${db.receptionDraft.length} поз.) и прибавить к остаткам?`)) return;
+      if (!confirm(`Провести приемку (${db.receptionDraft.length} поз.) и обновить остатки?`)) return;
 
       const label = `Приемка: ${docNum} (${supplier})${note ? " — " + note : ""}`;
       let totalUnits = 0;
@@ -1346,13 +1421,8 @@
       });
 
       db.receptions.unshift({
-        id: uid(),
-        date: new Date().toISOString(),
-        supplier,
-        docNum,
-        note,
-        itemsCount: db.receptionDraft.length,
-        totalUnits: Number(totalUnits.toFixed(3)),
+        id: uid(), date: new Date().toISOString(), supplier, docNum, note,
+        itemsCount: db.receptionDraft.length, totalUnits: Number(totalUnits.toFixed(3)),
         items: db.receptionDraft.map(i => ({ ...i }))
       });
 
@@ -1362,68 +1432,22 @@
       document.getElementById("rec-note").value = "";
       saveDB();
       renderAll();
-      showToast("Приемка проведена! Остатки обновлены.", "success");
-    }
-
-    function startReceptionScan() {
-      if (isRecScanning) return;
-      if (typeof Html5Qrcode === "undefined") {
-        showToast("Библиотека сканера не загрузилась", "error");
-        return;
-      }
-      document.getElementById("rec-scanner-wrap").style.display = "block";
-      recScanner = new Html5Qrcode("rec-qr-reader");
-      recScanner.start(
-        { facingMode: "environment" },
-        { fps: 12, qrbox: { width: 250, height: 150 } },
-        (decodedText) => {
-          const now = Date.now();
-          if (decodedText === lastScannedCode && now - lastScannedTime < 1400) return;
-          lastScannedCode = decodedText;
-          lastScannedTime = now;
-          playBeep();
-          const p = findProductByQuery(decodedText);
-          if (p) {
-            addProductToReception(p, 1);
-          } else {
-            stopReceptionScan();
-            openProductModal(null, decodedText.trim());
-          }
-        },
-        () => {}
-      ).then(() => { isRecScanning = true; })
-       .catch(() => { showToast("Нет доступа к камере (нужен HTTPS)", "error"); });
-    }
-
-    function stopReceptionScan() {
-      if (!recScanner || !isRecScanning) {
-        document.getElementById("rec-scanner-wrap").style.display = "none";
-        return;
-      }
-      recScanner.stop().then(() => {
-        isRecScanning = false;
-        document.getElementById("rec-scanner-wrap").style.display = "none";
-      }).catch(() => {});
+      showToast("Приемка проведена!", "success");
     }
 
     function renderReception() {
-      const dl = document.getElementById("rec-products-datalist");
-      dl.innerHTML = db.products.map(p => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.barcode || p.sku || "")}</option>`).join("");
-
       const totalQty = db.receptionDraft.reduce((s, i) => s + Number(i.qty || 0), 0);
       document.getElementById("rec-count").textContent = db.receptionDraft.length;
       document.getElementById("rec-total-qty").textContent = Number(totalQty.toFixed(2));
 
       const box = document.getElementById("reception-list");
       if (!db.receptionDraft.length) {
-        box.innerHTML = `<div class="empty-state">Накладная пуста. Отсканируйте товар или найдите его выше, чтобы добавить в приемку.</div>`;
+        box.innerHTML = `<div class="empty-state">Накладная пуста. Отсканируйте или добавьте товар выше.</div>`;
       } else {
         box.innerHTML = `
           <div class="table-wrap">
             <table>
-              <thead>
-                <tr><th>Товар</th><th>Штрихкод</th><th>Принято</th><th></th></tr>
-              </thead>
+              <thead><tr><th>Товар</th><th>Штрихкод</th><th>Принято</th><th></th></tr></thead>
               <tbody>
                 ${db.receptionDraft.map(i => `
                   <tr>
@@ -1431,8 +1455,7 @@
                     <td class="mono" style="font-size:0.82rem;">${escapeHtml(i.barcode || "—")}</td>
                     <td>
                       <div style="display:flex; gap:6px; align-items:center;">
-                        <input type="number" step="any" class="input" style="width:92px;"
-                          value="${i.qty}" onchange="setReceptionItemQty('${i.productId}', this.value)" />
+                        <input type="number" step="any" class="input" style="width:92px;" value="${i.qty}" onchange="setReceptionItemQty('${i.productId}', this.value)" />
                         <span style="font-size:0.84rem; color:var(--text-muted);">${escapeHtml(i.unit)}</span>
                       </div>
                     </td>
@@ -1449,7 +1472,7 @@
       if (!db.receptions.length) {
         hist.innerHTML = `<div style="color:var(--text-muted); font-size:0.9rem;">Проведенных приемок пока нет.</div>`;
       } else {
-        hist.innerHTML = db.receptions.slice(0, 15).map(r => `
+        hist.innerHTML = db.receptions.slice(0, 12).map(r => `
           <div style="padding:10px 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-size:0.9rem;">
             <div>
               <strong>${escapeHtml(r.docNum)}</strong> — ${escapeHtml(r.supplier)}
@@ -1461,42 +1484,231 @@
       }
     }
 
-    // --- SCANNER & RECOUNT ---
-    function startScanner() {
-      if (isMainScanning) return;
-      if (typeof Html5Qrcode === "undefined") {
-        showToast("Библиотека сканера не загрузилась", "error");
-        return;
+    // --- SHIPPING / ORDERS ---
+    function addTaskToOrder() {
+      const q = document.getElementById("ship-search").value.trim();
+      const needQty = parseFloat(document.getElementById("ship-need-qty").value) || 1;
+      if (!q) { showToast("Выберите или введите товар", "warn"); return; }
+      const p = findProductByQuery(q);
+      if (!p) { showToast("Товар не найден в базе", "error"); return; }
+
+      const existing = db.orderDraft.find(x => x.productId === p.id);
+      if (existing) {
+        existing.needQty = Number((existing.needQty + needQty).toFixed(3));
+      } else {
+        db.orderDraft.unshift({
+          productId: p.id, name: p.name, barcode: p.barcode || "", unit: p.unit || "шт",
+          needQty: Number(needQty.toFixed(3)), pickedQty: 0
+        });
       }
-      mainScanner = new Html5Qrcode("qr-reader");
-      mainScanner.start(
-        { facingMode: "environment" },
-        { fps: 12, qrbox: { width: 250, height: 160 } },
-        (decodedText) => {
-          const now = Date.now();
-          if (decodedText === lastScannedCode && now - lastScannedTime < 1400) return;
-          lastScannedCode = decodedText;
-          lastScannedTime = now;
-          playBeep();
-          handleScannedCode(decodedText.trim());
-        },
-        () => {}
-      ).then(() => {
-        isMainScanning = true;
-        document.getElementById("btn-start-scan").style.display = "none";
-        document.getElementById("btn-stop-scan").style.display = "inline-flex";
-      }).catch(() => { showToast("Нет доступа к камере (нужен HTTPS)", "error"); });
+      document.getElementById("ship-search").value = "";
+      document.getElementById("ship-need-qty").value = 1;
+      saveDB();
+      renderShipping();
+      showToast(`Задание добавлено: ${p.name} (надо ${needQty})`, "success");
     }
 
-    function stopScanner() {
-      if (!mainScanner || !isMainScanning) return;
-      mainScanner.stop().then(() => {
-        isMainScanning = false;
-        document.getElementById("btn-start-scan").style.display = "inline-flex";
-        document.getElementById("btn-stop-scan").style.display = "none";
-      }).catch(() => {});
+    function addOrIncrementOrderPick(prod, addPicked = 1) {
+      let item = db.orderDraft.find(x => x.productId === prod.id);
+      if (!item) {
+        item = {
+          productId: prod.id, name: prod.name, barcode: prod.barcode || "", unit: prod.unit || "шт",
+          needQty: addPicked, pickedQty: addPicked
+        };
+        db.orderDraft.unshift(item);
+      } else {
+        item.pickedQty = Number((item.pickedQty + addPicked).toFixed(3));
+      }
+      saveDB();
+      renderShipping();
+      showToast(`Собрано: ${prod.name} (итого ${item.pickedQty})`, "success");
     }
 
+    function setOrderNeedQty(productId, val) {
+      const item = db.orderDraft.find(x => x.productId === productId);
+      if (!item) return;
+      item.needQty = Math.max(0, parseFloat(val) || 0);
+      saveDB();
+      renderShipping();
+    }
+
+    function setOrderPickedQty(productId, val) {
+      const item = db.orderDraft.find(x => x.productId === productId);
+      if (!item) return;
+      item.pickedQty = Math.max(0, parseFloat(val) || 0);
+      saveDB();
+      renderShipping();
+    }
+
+    function fillPickedToNeed() {
+      if (!db.orderDraft.length) return;
+      db.orderDraft.forEach(item => {
+        const p = db.products.find(x => x.id === item.productId);
+        const avail = p ? Math.max(0, p.qty) : item.needQty;
+        item.pickedQty = Number(Math.min(item.needQty, avail).toFixed(3));
+      });
+      saveDB();
+      renderShipping();
+      showToast("Сборка заполнена по заданию с учетом остатков", "success");
+    }
+
+    function removeOrderItem(productId) {
+      db.orderDraft = db.orderDraft.filter(x => x.productId !== productId);
+      saveDB();
+      renderShipping();
+    }
+
+    function clearOrderDraft() {
+      if (!db.orderDraft.length || !confirm("Очистить текущий заказ?")) return;
+      db.orderDraft = [];
+      saveDB();
+      renderShipping();
+    }
+
+    function buildOrderText() {
+      const client = document.getElementById("ship-client").value.trim() || "Клиент не указан";
+      const num = document.getElementById("ship-order-num").value.trim() || "Без номера";
+      const note = document.getElementById("ship-note").value.trim();
+      const lines = [
+        `Заказ: ${num}`,
+        `Получатель: ${client}`,
+        note ? `Комментарий: ${note}` : null,
+        "---",
+        ...db.orderDraft.map((i, idx) => `${idx + 1}. ${i.name} — надо: ${i.needQty} ${i.unit}, собрано: ${i.pickedQty} ${i.unit}`)
+      ].filter(Boolean);
+      return lines.join("\n");
+    }
+
+    function copyOrderSummary() {
+      if (!db.orderDraft.length) { showToast("Заказ пуст", "warn"); return; }
+      const txt = buildOrderText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast("Текст заказа скопирован", "success")).catch(() => alert(txt));
+      } else {
+        alert(txt);
+      }
+    }
+
+    function exportOrderJSON() {
+      if (!db.orderDraft.length) { showToast("Заказ пуст", "warn"); return; }
+      const payload = {
+        type: "skladpro_order_v3",
+        createdAt: new Date().toISOString(),
+        client: document.getElementById("ship-client").value.trim(),
+        orderNum: document.getElementById("ship-order-num").value.trim(),
+        note: document.getElementById("ship-note").value.trim(),
+        items: db.orderDraft
+      };
+      downloadFile(`zakaz-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(payload, null, 2), "application/json");
+      showToast("Файл заказа сохранен", "success");
+    }
+
+    function shipCurrentOrder() {
+      if (!db.orderDraft.length) { showToast("В заказе нет позиций", "warn"); return; }
+      const itemsToShip = db.orderDraft.filter(i => i.pickedQty > 0);
+      if (!itemsToShip.length) { showToast("Укажите собранное количество (> 0) для отправки", "warn"); return; }
+
+      const client = document.getElementById("ship-client").value.trim() || "Клиент не указан";
+      const orderNum = document.getElementById("ship-order-num").value.trim() || "Без номера";
+      const note = document.getElementById("ship-note").value.trim();
+
+      if (!confirm(`Отправить заказ (${itemsToShip.length} поз.) и списать собранное количество с остатков?`)) return;
+
+      const label = `Отгрузка: ${orderNum} (${client})${note ? " — " + note : ""}`;
+      let totalShipped = 0;
+
+      itemsToShip.forEach(item => {
+        const p = db.products.find(x => x.id === item.productId);
+        if (!p) return;
+        const before = p.qty;
+        const shipQty = Math.min(before, item.pickedQty);
+        const after = Number((before - shipQty).toFixed(3));
+        p.qty = after;
+        totalShipped += shipQty;
+        recordMovement("out", p, -shipQty, before, after, label);
+      });
+
+      db.shippedOrders.unshift({
+        id: uid(), date: new Date().toISOString(), client, orderNum, note,
+        itemsCount: itemsToShip.length, totalShipped: Number(totalShipped.toFixed(3)),
+        items: itemsToShip.map(i => ({ ...i }))
+      });
+
+      db.orderDraft = [];
+      document.getElementById("ship-client").value = "";
+      document.getElementById("ship-order-num").value = "";
+      document.getElementById("ship-note").value = "";
+      saveDB();
+      renderAll();
+      showToast("Заказ отправлен, остатки списаны!", "success");
+    }
+
+    function renderShipping() {
+      const sumNeed = db.orderDraft.reduce((s, i) => s + Number(i.needQty || 0), 0);
+      const sumPicked = db.orderDraft.reduce((s, i) => s + Number(i.pickedQty || 0), 0);
+      document.getElementById("ship-sum-need").textContent = Number(sumNeed.toFixed(2));
+      document.getElementById("ship-sum-picked").textContent = Number(sumPicked.toFixed(2));
+
+      const box = document.getElementById("shipping-order-list");
+      if (!db.orderDraft.length) {
+        box.innerHTML = `<div class="empty-state">Заказ пуст. Добавьте позиции по заданию выше или сканируйте при сборке.</div>`;
+      } else {
+        box.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Товар</th><th>Остаток</th><th>Надо</th><th>Собрано</th><th>Статус</th><th></th></tr>
+              </thead>
+              <tbody>
+                ${db.orderDraft.map(i => {
+                  const p = db.products.find(x => x.id === i.productId);
+                  const stockQty = p ? p.qty : 0;
+                  const diff = Number((i.pickedQty - i.needQty).toFixed(3));
+                  const stBadge = diff >= 0 && i.needQty > 0
+                    ? `<span class="badge badge-ok">Готово</span>`
+                    : `<span class="badge badge-warn">Осталось ${Math.max(0, Number((i.needQty - i.pickedQty).toFixed(3)))}</span>`;
+                  return `
+                    <tr>
+                      <td><b>${escapeHtml(i.name)}</b></td>
+                      <td>${stockQty} ${escapeHtml(i.unit)}</td>
+                      <td>
+                        <input type="number" step="any" class="input" style="width:82px;" value="${i.needQty}" onchange="setOrderNeedQty('${i.productId}', this.value)" />
+                      </td>
+                      <td>
+                        <div style="display:flex; gap:4px; align-items:center;">
+                          <button class="btn btn-sm" onclick="setOrderPickedQty('${i.productId}', ${Math.max(0, i.pickedQty - 1)})">−1</button>
+                          <input type="number" step="any" class="input" style="width:82px;" value="${i.pickedQty}" onchange="setOrderPickedQty('${i.productId}', this.value)" />
+                          <button class="btn btn-sm" onclick="setOrderPickedQty('${i.productId}', ${i.pickedQty + 1})">+1</button>
+                        </div>
+                      </td>
+                      <td>${stBadge}</td>
+                      <td><button class="btn btn-sm" onclick="removeOrderItem('${i.productId}')">✕</button></td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      const hist = document.getElementById("shipping-history");
+      if (!db.shippedOrders.length) {
+        hist.innerHTML = `<div style="color:var(--text-muted); font-size:0.9rem;">Отправленных заказов пока нет.</div>`;
+      } else {
+        hist.innerHTML = db.shippedOrders.slice(0, 12).map(o => `
+          <div style="padding:10px 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-size:0.9rem;">
+            <div>
+              <strong>${escapeHtml(o.orderNum)}</strong> — ${escapeHtml(o.client)}
+              <div style="font-size:0.78rem; color:var(--text-muted);">${new Date(o.date).toLocaleString("ru-RU")} ${o.note ? "· " + escapeHtml(o.note) : ""}</div>
+            </div>
+            <div><span class="badge badge-info">−${o.totalShipped} ед. (${o.itemsCount} поз.)</span></div>
+          </div>
+        `).join("");
+      }
+    }
+
+    // --- MAIN SCANNER & RECOUNT ---
     function handleScannedCode(code) {
       if (!code) return;
       document.getElementById("manual-barcode").value = code;
@@ -1565,15 +1777,13 @@
     function renderRecountSession() {
       const box = document.getElementById("recount-session-list");
       if (!db.recountSession.length) {
-        box.innerHTML = `<div class="empty-state" style="padding:18px;">Сессия пересчета пуста. Отсканируйте или введите штрихкод выше.</div>`;
+        box.innerHTML = `<div class="empty-state" style="padding:18px;">Сессия пересчета пуста.</div>`;
         return;
       }
       box.innerHTML = `
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr><th>Товар</th><th>По системе</th><th>Факт (пересчет)</th><th>Разница</th><th></th></tr>
-            </thead>
+            <thead><tr><th>Товар</th><th>По системе</th><th>Факт</th><th>Разница</th><th></th></tr></thead>
             <tbody>
               ${db.recountSession.map(s => {
                 const diff = Number((s.countedQty - s.systemQty).toFixed(3));
@@ -1582,10 +1792,7 @@
                   <tr>
                     <td><b>${escapeHtml(s.name)}</b></td>
                     <td>${s.systemQty}</td>
-                    <td>
-                      <input type="number" step="any" class="input" style="width:90px;"
-                        value="${s.countedQty}" onchange="setSessionQty('${s.productId}', this.value)" />
-                    </td>
+                    <td><input type="number" step="any" class="input" style="width:90px;" value="${s.countedQty}" onchange="setSessionQty('${s.productId}', this.value)" /></td>
                     <td><span class="badge ${badge}">${diff > 0 ? "+" + diff : diff}</span></td>
                     <td><button class="btn btn-sm" onclick="removeSessionItem('${s.productId}')">✕</button></td>
                   </tr>
@@ -1604,8 +1811,7 @@
     }
 
     function applyRecountSession() {
-      if (!db.recountSession.length) return;
-      if (!confirm("Применить все фактические значения к остаткам?")) return;
+      if (!db.recountSession.length || !confirm("Применить все фактические значения к остаткам?")) return;
       let changed = 0;
       db.recountSession.forEach(s => {
         const p = db.products.find(x => x.id === s.productId);
@@ -1628,11 +1834,14 @@
       renderRecountSession();
     }
 
-    // --- RENDERING ---
+    // --- RENDERING ALL ---
     function renderAll() {
+      const dl = document.getElementById("products-datalist");
+      dl.innerHTML = db.products.map(p => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.barcode || p.sku || "")}</option>`).join("");
       populateCategorySelects();
       renderDashboard();
       renderReception();
+      renderShipping();
       renderStockTable();
       renderMovementsTable();
       renderRecountSession();
@@ -1664,7 +1873,7 @@
                 ${p.qty} ${escapeHtml(p.unit)} (мин. ${p.minQty})
               </span>
             </div>
-            <button class="btn btn-sm" onclick="openMovementModal('in', '${p.id}')">+ Приход</button>
+            <button class="btn btn-sm" onclick="addProductToReception(db.products.find(x=>x.id==='${p.id}'), 1); switchView('receiving');">+ В приемку</button>
           </div>
         `).join("");
       }
@@ -1702,11 +1911,7 @@
 
       const tbody = document.getElementById("stock-table-body");
       const empty = document.getElementById("stock-empty");
-      if (!filtered.length) {
-        tbody.innerHTML = "";
-        empty.style.display = "block";
-        return;
-      }
+      if (!filtered.length) { tbody.innerHTML = ""; empty.style.display = "block"; return; }
       empty.style.display = "none";
 
       tbody.innerHTML = filtered.map(p => {
@@ -1730,7 +1935,7 @@
             <td>
               <div style="display:flex; gap:4px;">
                 <button class="btn btn-sm" title="В приемку" onclick="addProductToReception(db.products.find(x=>x.id==='${p.id}'), 1)">🚚</button>
-                <button class="btn btn-sm" title="Приход/Расход" onclick="openMovementModal('in', '${p.id}')">±</button>
+                <button class="btn btn-sm" title="В заказ" onclick="addOrIncrementOrderPick(db.products.find(x=>x.id==='${p.id}'), 1); switchView('shipping');">📦</button>
                 <button class="btn btn-sm" title="Изменить" onclick="openProductModal('${p.id}')">✏️</button>
                 <button class="btn btn-sm" title="Удалить" onclick="deleteProduct('${p.id}')">🗑️</button>
               </div>
@@ -1761,19 +1966,16 @@
     function renderMovementsTable() {
       const t = document.getElementById("filter-mov-type").value;
       const q = document.getElementById("filter-mov-search").value.trim().toLowerCase();
-
       const filtered = db.movements.filter(m => {
         if (t && m.type !== t) return false;
         if (q && !`${m.productName} ${m.note}`.toLowerCase().includes(q)) return false;
         return true;
       });
-
       const tbody = document.getElementById("movements-table-body");
       if (!filtered.length) {
         tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:24px;">Записей нет</td></tr>`;
         return;
       }
-
       tbody.innerHTML = filtered.slice(0, 250).map(m => `
         <tr>
           <td style="font-size:0.8rem; color:var(--text-muted); white-space:nowrap;">${new Date(m.date).toLocaleString("ru-RU")}</td>
@@ -1813,7 +2015,7 @@
       const bytes = new Blob([JSON.stringify(db)]).size;
       const kb = (bytes / 1024).toFixed(1);
       document.getElementById("db-meta-info").textContent =
-        `Товаров: ${db.products.length} · Операций: ${db.movements.length} · Приемок: ${db.receptions.length} · Размер базы: ~${kb} КБ · Обновлено: ${new Date(db.updatedAt).toLocaleString("ru-RU")}`;
+        `Товаров: ${db.products.length} · Операций: ${db.movements.length} · Приемок: ${db.receptions.length} · Заказов: ${db.shippedOrders.length} · Размер: ~${kb} КБ · Обновлено: ${new Date(db.updatedAt).toLocaleString("ru-RU")}`;
     }
 
     // --- EXPORT / IMPORT / SHARE ---
@@ -1827,24 +2029,15 @@
     }
 
     function exportJSON() {
-      const name = `skladpro-baza-${new Date().toISOString().slice(0, 10)}.json`;
-      downloadFile(name, JSON.stringify(db, null, 2), "application/json");
+      downloadFile(`skladpro-baza-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(db, null, 2), "application/json");
       showToast("Файл базы сохранен", "success");
     }
 
     async function shareDatabaseFile() {
       const name = `skladpro-baza-${new Date().toISOString().slice(0, 10)}.json`;
-      const jsonStr = JSON.stringify(db, null, 2);
-      const file = new File([jsonStr], name, { type: "application/json" });
+      const file = new File([JSON.stringify(db, null, 2)], name, { type: "application/json" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({
-            title: "База СкладПро",
-            text: "Актуальная база товаров и остатков",
-            files: [file]
-          });
-          return;
-        } catch (_) {}
+        try { await navigator.share({ title: "База СкладПро", text: "Актуальная база товаров и остатков", files: [file] }); return; } catch (_) {}
       }
       exportJSON();
     }
@@ -1867,12 +2060,13 @@
               movements: Array.isArray(parsed.movements) ? parsed.movements : [],
               receptions: Array.isArray(parsed.receptions) ? parsed.receptions : [],
               receptionDraft: [],
+              orderDraft: [],
+              shippedOrders: Array.isArray(parsed.shippedOrders) ? parsed.shippedOrders : [],
               categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : ["Общее"],
               recountSession: []
             };
-            showToast(`База заменена. Загружено товаров: ${db.products.length}`, "success");
+            showToast(`База заменена. Товаров: ${db.products.length}`, "success");
           } else {
-            // Merge mode
             let added = 0, updated = 0;
             parsed.products.forEach(imp => {
               const match = db.products.find(p =>
@@ -1911,7 +2105,7 @@
         p.name, p.barcode || "", p.sku || "", p.category || "", p.qty, p.unit || "", p.minQty ?? 0, p.price ?? 0, p.location || ""
       ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(";"));
       downloadFile(`ostatki-${new Date().toISOString().slice(0, 10)}.csv`, "\uFEFF" + [headers.join(";"), ...rows].join("\n"), "text/csv;charset=utf-8;");
-      showToast("CSV файл выгружен", "success");
+      showToast("CSV выгружен", "success");
     }
 
     function exportMovementsCSV() {
@@ -1941,29 +2135,22 @@
     }
 
     function clearAllData() {
-      if (!confirm("Точно удалить ВСЕ товары, остатки, приемки и журнал?")) return;
-      db.products = [];
-      db.movements = [];
-      db.receptions = [];
-      db.receptionDraft = [];
-      db.recountSession = [];
+      if (!confirm("Точно удалить ВСЕ товары, остатки, приемки, заказы и журнал?")) return;
+      db.products = []; db.movements = []; db.receptions = []; db.receptionDraft = [];
+      db.orderDraft = []; db.shippedOrders = []; db.recountSession = [];
       saveDB();
       renderAll();
       showToast("База очищена", "warn");
     }
 
-    // --- UTILS ---
     function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, s => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[s]));
+      return String(str).replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
     }
 
     function escapeJs(str) {
       return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
     }
 
-    // --- BOOT ---
     loadDB();
     applyTheme(localStorage.getItem("skladpro_theme") || "light");
     renderAll();
