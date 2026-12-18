@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>СкладПро v4 — Приемка, Отгрузка/Заказы, Сканер и Перенос базы</title>
-  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <title>СкладПро v5 — Быстрый сканер, Приемка, Заказы и Перенос базы</title>
+  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js" type="text/javascript"></script>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -87,8 +87,8 @@
     .brand-ver {
       font-size: 0.7rem;
       font-weight: 700;
-      color: var(--primary);
-      background: var(--info-bg);
+      color: var(--success);
+      background: var(--success-bg);
       padding: 2px 6px;
       border-radius: 6px;
     }
@@ -302,25 +302,81 @@
     .badge-danger { background: var(--danger-bg); color: var(--danger); }
     .badge-info { background: var(--info-bg); color: var(--primary); }
 
-    .scanner-box {
+    /* Live Camera Viewfinder */
+    .cam-stage {
+      position: relative;
       width: 100%;
-      max-width: 520px;
-      margin: 0 auto 12px;
-      border-radius: var(--radius);
+      max-width: 540px;
+      margin: 0 auto 10px;
+      border-radius: 14px;
       overflow: hidden;
-      border: 2px dashed var(--border);
-      background: #0b1120;
-      min-height: 220px;
+      background: #050811;
+      border: 2px solid var(--border);
+      aspect-ratio: 4 / 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cam-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cam-aim-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      color: #cbd5e1;
-      padding: 8px;
+      background: rgba(0, 0, 0, 0.24);
     }
 
-    .scanner-box > div { width: 100% !important; border: none !important; }
-    .scanner-box video { width: 100% !important; max-height: 320px; object-fit: cover; border-radius: 8px; }
+    .cam-aim-box {
+      width: 82%;
+      height: 44%;
+      border: 2.5px solid #22c55e;
+      border-radius: 10px;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.34);
+      position: relative;
+    }
+
+    .cam-laser {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      top: 50%;
+      height: 2px;
+      background: rgba(239, 68, 68, 0.85);
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.9);
+      transform: translateY(-50%);
+    }
+
+    .cam-hud {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .cam-pill {
+      background: rgba(15, 23, 42, 0.78);
+      color: #f8fafc;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
 
     .cam-error-box {
       background: var(--surface-2);
@@ -444,7 +500,7 @@
     <div class="brand">
       <div class="brand-badge">📦</div>
       <span>СкладПро</span>
-      <span class="brand-ver">v4</span>
+      <span class="brand-ver">v5</span>
     </div>
 
     <nav class="desktop-nav" aria-label="Основная навигация">
@@ -551,10 +607,17 @@
         </div>
 
         <div id="rec-scanner-wrap" style="display:none; margin-bottom:12px;">
-          <div class="scanner-box">
-            <div id="rec-qr-reader"></div>
-            <div id="rec-cam-status" class="cam-error-box" style="display:none;"></div>
+          <div class="cam-stage">
+            <video id="rec-video" playsinline muted autoplay></video>
+            <div class="cam-aim-overlay">
+              <div class="cam-aim-box"><div class="cam-laser"></div></div>
+              <div class="cam-hud">
+                <span class="cam-pill" id="rec-engine-pill">Сканер...</span>
+                <span class="cam-pill" id="rec-last-pill">Наведите на код</span>
+              </div>
+            </div>
           </div>
+          <div id="rec-cam-status" class="cam-error-box" style="display:none;"></div>
         </div>
 
         <div class="form-grid form-grid-3" style="align-items:end;">
@@ -609,10 +672,17 @@
         </div>
 
         <div id="ship-scanner-wrap" style="display:none; margin-bottom:12px;">
-          <div class="scanner-box">
-            <div id="ship-qr-reader"></div>
-            <div id="ship-cam-status" class="cam-error-box" style="display:none;"></div>
+          <div class="cam-stage">
+            <video id="ship-video" playsinline muted autoplay></video>
+            <div class="cam-aim-overlay">
+              <div class="cam-aim-box"><div class="cam-laser"></div></div>
+              <div class="cam-hud">
+                <span class="cam-pill" id="ship-engine-pill">Сканер...</span>
+                <span class="cam-pill" id="ship-last-pill">Наведите на код</span>
+              </div>
+            </div>
           </div>
+          <div id="ship-cam-status" class="cam-error-box" style="display:none;"></div>
         </div>
 
         <div class="form-grid form-grid-3" style="margin-bottom:12px;">
@@ -711,10 +781,19 @@
       <div class="page-title"><span>Сканер штрихкодов и пересчет</span></div>
 
       <div class="card">
-        <div class="scanner-box">
-          <div id="main-qr-reader"></div>
-          <div id="main-cam-status" class="cam-error-box" style="display:none;"></div>
+        <div id="main-scanner-wrap" style="display:none; margin-bottom:12px;">
+          <div class="cam-stage">
+            <video id="main-video" playsinline muted autoplay></video>
+            <div class="cam-aim-overlay">
+              <div class="cam-aim-box"><div class="cam-laser"></div></div>
+              <div class="cam-hud">
+                <span class="cam-pill" id="main-engine-pill">Сканер...</span>
+                <span class="cam-pill" id="main-last-pill">Наведите на код</span>
+              </div>
+            </div>
+          </div>
         </div>
+        <div id="main-cam-status" class="cam-error-box" style="display:none;"></div>
 
         <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:14px;">
           <button class="btn btn-primary" id="btn-main-cam-start" onclick="startScannerFor('main')">▶️ Включить камеру</button>
@@ -724,7 +803,7 @@
         <div class="form-grid form-grid-2" style="align-items:end;">
           <div class="field">
             <label for="manual-barcode">Ручной ввод штрихкода или поиск</label>
-            <input type="text" id="manual-barcode" class="input" placeholder="Например: 4601234567890" />
+            <input type="text" id="manual-barcode" class="input" placeholder="Например: 4606203102983" />
           </div>
           <div style="display:flex; gap:8px;">
             <button class="btn btn-primary" onclick="handleScannedCode(document.getElementById('manual-barcode').value.trim())">Найти / Добавить</button>
@@ -979,7 +1058,7 @@
 
   <script>
     const STORAGE_KEY = "skladpro_db_v3";
-    const APP_VERSION = "3.0";
+    const APP_VERSION = "5.0";
 
     let db = {
       version: APP_VERSION,
@@ -988,14 +1067,17 @@
       movements: [],
       receptions: [],
       receptionDraft: [],
-      orderDraft: [], // { productId, name, barcode, unit, needQty, pickedQty }
+      orderDraft: [],
       shippedOrders: [],
       categories: ["Общее", "Продукты", "Хозтовары", "Инструмент", "Электроника"],
       recountSession: []
     };
 
-    let activeScannerInstance = null;
-    let activeScannerTarget = null; // 'main' | 'rec' | 'ship'
+    // --- SCANNER STATE (Native BarcodeDetector + ZXing fallback) ---
+    let activeStream = null;
+    let scanRafId = null;
+    let zxingReader = null;
+    let activeScannerTarget = null;
     let lastScannedCode = "";
     let lastScannedTime = 0;
 
@@ -1051,12 +1133,12 @@
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "sine";
-        osc.frequency.value = 1120;
+        osc.frequency.value = 1180;
         gain.gain.value = 0.08;
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start();
-        setTimeout(() => { osc.stop(); ctx.close(); }, 90);
+        setTimeout(() => { osc.stop(); ctx.close(); }, 85);
       } catch (_) {}
     }
 
@@ -1247,13 +1329,30 @@
       ) || db.products.find(p => p.name.toLowerCase().includes(q));
     }
 
-    // --- UNIFIED CAMERA SCANNER FOR ALL TABS ---
-    async function stopAllScanners() {
-      const inst = activeScannerInstance;
-      activeScannerInstance = null;
-      activeScannerTarget = null;
+    // --- FAST NATIVE BARCODEDETECTOR + ZXING ENGINE ---
+    function stopAllScanners() {
+      if (scanRafId !== null) {
+        cancelAnimationFrame(scanRafId);
+        scanRafId = null;
+      }
+
+      if (zxingReader) {
+        try { zxingReader.reset(); } catch (_) {}
+        zxingReader = null;
+      }
+
+      if (activeStream) {
+        try {
+          activeStream.getTracks().forEach(track => track.stop());
+        } catch (_) {}
+        activeStream = null;
+      }
 
       ["main", "rec", "ship"].forEach(t => {
+        const video = document.getElementById(t + "-video");
+        if (video) {
+          try { video.pause(); video.srcObject = null; } catch (_) {}
+        }
         const wrap = document.getElementById(t + "-scanner-wrap");
         const startBtn = document.getElementById("btn-" + t + "-cam-start");
         const stopBtn = document.getElementById("btn-" + t + "-cam-stop");
@@ -1262,133 +1361,189 @@
         if (stopBtn) stopBtn.style.display = "none";
       });
 
-      if (inst) {
-        try {
-          if (inst.isScanning) {
-            await inst.stop();
-          }
-          await inst.clear();
-        } catch (_) {}
+      activeScannerTarget = null;
+    }
+
+    function onBarcodeDetected(target, rawValue) {
+      const code = String(rawValue || "").trim();
+      if (!code) return;
+      const now = Date.now();
+      if (code === lastScannedCode && now - lastScannedTime < 1000) return;
+      lastScannedCode = code;
+      lastScannedTime = now;
+
+      const lastPill = document.getElementById(target + "-last-pill");
+      if (lastPill) lastPill.textContent = "Код: " + code;
+
+      playBeep();
+
+      if (target === "main") {
+        handleScannedCode(code);
+      } else if (target === "rec") {
+        const p = findProductByQuery(code);
+        if (p) {
+          addProductToReception(p, 1);
+        } else {
+          stopAllScanners();
+          openProductModal(null, code);
+        }
+      } else if (target === "ship") {
+        const p = findProductByQuery(code);
+        if (p) {
+          addOrIncrementOrderPick(p, 1);
+        } else {
+          showToast(`Штрихкод «${code}» не найден в базе`, "warn");
+        }
       }
     }
 
     async function startScannerFor(target) {
-      await stopAllScanners();
+      stopAllScanners();
 
-      if (typeof Html5Qrcode === "undefined") {
-        showToast("Библиотека сканера не загрузилась. Проверьте интернет.", "error");
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast("Браузер не поддерживает доступ к камере.", "error");
         return;
       }
 
       if (!window.isSecureContext && location.hostname !== "localhost") {
-        showToast("Камера в браузере работает только по HTTPS.", "error");
+        showToast("Камера в браузере работает только по HTTPS или localhost.", "error");
         return;
       }
 
       const wrap = document.getElementById(target + "-scanner-wrap");
-      const readerId = target + "-qr-reader";
+      const video = document.getElementById(target + "-video");
       const statusBox = document.getElementById(target + "-cam-status");
+      const enginePill = document.getElementById(target + "-engine-pill");
+      const lastPill = document.getElementById(target + "-last-pill");
       const startBtn = document.getElementById("btn-" + target + "-cam-start");
       const stopBtn = document.getElementById("btn-" + target + "-cam-stop");
 
       wrap.style.display = "block";
       statusBox.style.display = "none";
-      document.getElementById(readerId).innerHTML = "";
+      if (lastPill) lastPill.textContent = "Наведите на код";
       startBtn.style.display = "none";
       stopBtn.style.display = "inline-flex";
-
-      const supportedFormats = (typeof Html5QrcodeSupportedFormats !== "undefined") ? [
-        Html5QrcodeSupportedFormats.EAN_13,
-        Html5QrcodeSupportedFormats.EAN_8,
-        Html5QrcodeSupportedFormats.UPC_A,
-        Html5QrcodeSupportedFormats.UPC_E,
-        Html5QrcodeSupportedFormats.CODE_128,
-        Html5QrcodeSupportedFormats.CODE_39,
-        Html5QrcodeSupportedFormats.CODE_93,
-        Html5QrcodeSupportedFormats.ITF,
-        Html5QrcodeSupportedFormats.CODABAR,
-        Html5QrcodeSupportedFormats.QR_CODE,
-        Html5QrcodeSupportedFormats.DATA_MATRIX
-      ] : undefined;
-
-      const scanner = new Html5Qrcode(readerId, {
-        formatsToSupport: supportedFormats,
-        useBarCodeDetectorIfSupported: true,
-        experimentalFeatures: { useBarCodeDetectorIfSupported: true },
-        verbose: false
-      });
-      activeScannerInstance = scanner;
       activeScannerTarget = target;
 
-      const onSuccess = (decodedText) => {
-        const now = Date.now();
-        const code = String(decodedText || "").trim();
-        if (!code) return;
-        if (code === lastScannedCode && now - lastScannedTime < 1100) return;
-        lastScannedCode = code;
-        lastScannedTime = now;
-        playBeep();
-
-        if (target === "main") {
-          handleScannedCode(code);
-        } else if (target === "rec") {
-          const p = findProductByQuery(code);
-          if (p) {
-            addProductToReception(p, 1);
-          } else {
-            stopAllScanners();
-            openProductModal(null, code);
+      const constraintsList = [
+        {
+          audio: false,
+          video: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 },
+            focusMode: { ideal: "continuous" }
           }
-        } else if (target === "ship") {
-          const p = findProductByQuery(code);
-          if (p) {
-            addOrIncrementOrderPick(p, 1);
-          } else {
-            showToast(`Штрихкод «${code}» не найден в базе`, "warn");
+        },
+        {
+          audio: false,
+          video: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
           }
+        },
+        {
+          audio: false,
+          video: { facingMode: "environment" }
         }
-      };
+      ];
 
-      // Wide rectangular scan area optimized for 1D product barcodes + dynamic sizing
-      const qrboxFn = (viewfinderWidth, viewfinderHeight) => {
-        const w = Math.max(220, Math.min(420, Math.floor(viewfinderWidth * 0.88)));
-        const h = Math.max(120, Math.min(200, Math.floor(viewfinderHeight * 0.55)));
-        return { width: w, height: h };
-      };
-
-      const camConfig = {
-        fps: 20,
-        qrbox: qrboxFn,
-        aspectRatio: 1.333334,
-        disableFlip: true,
-        videoConstraints: {
-          facingMode: { ideal: "environment" },
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
-          focusMode: { ideal: "continuous" }
-        }
-      };
-
-      try {
-        await scanner.start({ facingMode: { ideal: "environment" } }, camConfig, onSuccess, () => {});
-      } catch (err1) {
+      let stream = null;
+      let lastErr = null;
+      for (const c of constraintsList) {
         try {
-          const cams = await Html5Qrcode.getCameras();
-          if (cams && cams.length) {
-            const backCam = cams.find(c => /back|rear|environment/i.test(c.label)) || cams[cams.length - 1];
-            await scanner.start(backCam.id, { fps: 20, qrbox: qrboxFn, disableFlip: true }, onSuccess, () => {});
-          } else {
-            throw new Error("Камеры не найдены");
-          }
-        } catch (err2) {
-          statusBox.style.display = "block";
-          statusBox.innerHTML = `
-            <b>Не удалось открыть камеру:</b> ${escapeHtml(err2.message || err1.message || "доступ запрещен")}<br/>
-            Проверьте разрешение на камеру для сайта в настройках браузера и убедитесь, что страница открыта по HTTPS или localhost.
-          `;
-          startBtn.style.display = "inline-flex";
-          stopBtn.style.display = "none";
+          stream = await navigator.mediaDevices.getUserMedia(c);
+          if (stream) break;
+        } catch (err) {
+          lastErr = err;
         }
+      }
+
+      if (!stream) {
+        statusBox.style.display = "block";
+        statusBox.innerHTML = `
+          <b>Не удалось открыть камеру:</b> ${escapeHtml(lastErr ? lastErr.message : "доступ запрещен")}<br/>
+          Разрешите доступ к камере в настройках браузера и закройте другие приложения, использующие камеру.
+        `;
+        startBtn.style.display = "inline-flex";
+        stopBtn.style.display = "none";
+        return;
+      }
+
+      activeStream = stream;
+      video.srcObject = stream;
+      try { await video.play(); } catch (_) {}
+
+      // Try continuous autofocus if supported by track capabilities
+      try {
+        const track = stream.getVideoTracks()[0];
+        if (track && track.getCapabilities) {
+          const caps = track.getCapabilities();
+          if (caps.focusMode && caps.focusMode.includes("continuous")) {
+            await track.applyConstraints({ advanced: [{ focusMode: "continuous" }] }).catch(() => {});
+          }
+        }
+      } catch (_) {}
+
+      // Engine 1: Native BarcodeDetector API (instant & sharp)
+      let nativeDetector = null;
+      if ("BarcodeDetector" in window) {
+        try {
+          nativeDetector = new BarcodeDetector({
+            formats: [
+              "ean_13", "ean_8", "upc_a", "upc_e",
+              "code_128", "code_39", "code_93", "itf", "codabar",
+              "qr_code", "data_matrix"
+            ]
+          });
+        } catch (_) {
+          nativeDetector = null;
+        }
+      }
+
+      if (nativeDetector) {
+        if (enginePill) enginePill.textContent = "⚡ Нативный детектор";
+        let busy = false;
+        const tick = async () => {
+          if (activeScannerTarget !== target || !activeStream) return;
+          if (!busy && video.readyState >= 2 && video.videoWidth > 0) {
+            busy = true;
+            try {
+              const barcodes = await nativeDetector.detect(video);
+              if (barcodes && barcodes.length > 0) {
+                const best = barcodes.find(b => b.rawValue && String(b.rawValue).trim().length > 0);
+                if (best) {
+                  onBarcodeDetected(target, best.rawValue);
+                }
+              }
+            } catch (_) {}
+            busy = false;
+          }
+          scanRafId = requestAnimationFrame(tick);
+        };
+        scanRafId = requestAnimationFrame(tick);
+      } else if (typeof ZXing !== "undefined") {
+        // Engine 2: ZXing MultiFormatReader fallback
+        if (enginePill) enginePill.textContent = "🔍 ZXing сканер";
+        try {
+          const hints = new Map();
+          hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+          zxingReader = new ZXing.BrowserMultiFormatReader(hints, 120);
+          zxingReader.decodeFromStream(stream, video, (result, err) => {
+            if (activeScannerTarget !== target) return;
+            if (result && result.getText) {
+              onBarcodeDetected(target, result.getText());
+            }
+          });
+        } catch (err) {
+          statusBox.style.display = "block";
+          statusBox.innerHTML = `<b>Ошибка запуска декодера:</b> ${escapeHtml(err.message || "неизвестная ошибка")}`;
+        }
+      } else {
+        if (enginePill) enginePill.textContent = "⚠️ Только видео";
+        statusBox.style.display = "block";
+        statusBox.innerHTML = `<b>Декодер штрихкодов не загрузился.</b> Используйте ручной ввод кода ниже или проверьте доступ к интернету.`;
       }
     }
 
