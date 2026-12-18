@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>СкладПро v3 — Приемка, Отгрузка/Заказы, Сканер и Перенос базы</title>
+  <title>СкладПро v4 — Приемка, Отгрузка/Заказы, Сканер и Перенос базы</title>
   <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
   <style>
     :root {
@@ -444,7 +444,7 @@
     <div class="brand">
       <div class="brand-badge">📦</div>
       <span>СкладПро</span>
-      <span class="brand-ver">v3</span>
+      <span class="brand-ver">v4</span>
     </div>
 
     <nav class="desktop-nav" aria-label="Основная навигация">
@@ -1297,7 +1297,26 @@
       startBtn.style.display = "none";
       stopBtn.style.display = "inline-flex";
 
-      const scanner = new Html5Qrcode(readerId);
+      const supportedFormats = (typeof Html5QrcodeSupportedFormats !== "undefined") ? [
+        Html5QrcodeSupportedFormats.EAN_13,
+        Html5QrcodeSupportedFormats.EAN_8,
+        Html5QrcodeSupportedFormats.UPC_A,
+        Html5QrcodeSupportedFormats.UPC_E,
+        Html5QrcodeSupportedFormats.CODE_128,
+        Html5QrcodeSupportedFormats.CODE_39,
+        Html5QrcodeSupportedFormats.CODE_93,
+        Html5QrcodeSupportedFormats.ITF,
+        Html5QrcodeSupportedFormats.CODABAR,
+        Html5QrcodeSupportedFormats.QR_CODE,
+        Html5QrcodeSupportedFormats.DATA_MATRIX
+      ] : undefined;
+
+      const scanner = new Html5Qrcode(readerId, {
+        formatsToSupport: supportedFormats,
+        useBarCodeDetectorIfSupported: true,
+        experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+        verbose: false
+      });
       activeScannerInstance = scanner;
       activeScannerTarget = target;
 
@@ -1305,7 +1324,7 @@
         const now = Date.now();
         const code = String(decodedText || "").trim();
         if (!code) return;
-        if (code === lastScannedCode && now - lastScannedTime < 1300) return;
+        if (code === lastScannedCode && now - lastScannedTime < 1100) return;
         lastScannedCode = code;
         lastScannedTime = now;
         playBeep();
@@ -1330,16 +1349,34 @@
         }
       };
 
-      const camConfig = { fps: 12, qrbox: { width: 250, height: 150 } };
+      // Wide rectangular scan area optimized for 1D product barcodes + dynamic sizing
+      const qrboxFn = (viewfinderWidth, viewfinderHeight) => {
+        const w = Math.max(220, Math.min(420, Math.floor(viewfinderWidth * 0.88)));
+        const h = Math.max(120, Math.min(200, Math.floor(viewfinderHeight * 0.55)));
+        return { width: w, height: h };
+      };
+
+      const camConfig = {
+        fps: 20,
+        qrbox: qrboxFn,
+        aspectRatio: 1.333334,
+        disableFlip: true,
+        videoConstraints: {
+          facingMode: { ideal: "environment" },
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
+          focusMode: { ideal: "continuous" }
+        }
+      };
 
       try {
-        await scanner.start({ facingMode: "environment" }, camConfig, onSuccess, () => {});
+        await scanner.start({ facingMode: { ideal: "environment" } }, camConfig, onSuccess, () => {});
       } catch (err1) {
         try {
           const cams = await Html5Qrcode.getCameras();
           if (cams && cams.length) {
             const backCam = cams.find(c => /back|rear|environment/i.test(c.label)) || cams[cams.length - 1];
-            await scanner.start(backCam.id, camConfig, onSuccess, () => {});
+            await scanner.start(backCam.id, { fps: 20, qrbox: qrboxFn, disableFlip: true }, onSuccess, () => {});
           } else {
             throw new Error("Камеры не найдены");
           }
@@ -1347,7 +1384,7 @@
           statusBox.style.display = "block";
           statusBox.innerHTML = `
             <b>Не удалось открыть камеру:</b> ${escapeHtml(err2.message || err1.message || "доступ запрещен")}<br/>
-            Проверьте разрешение на камеру для сайта в настройках браузера и убедитесь, что другое приложение не занимает камеру.
+            Проверьте разрешение на камеру для сайта в настройках браузера и убедитесь, что страница открыта по HTTPS или localhost.
           `;
           startBtn.style.display = "inline-flex";
           stopBtn.style.display = "none";
