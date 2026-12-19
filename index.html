@@ -635,6 +635,69 @@
       justify-content: space-between;
     }
 
+
+    /* Multi-order tabs */
+    .order-tabs-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .order-tab {
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .order-tab:hover { border-color: var(--primary); }
+    .order-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .order-tab .tab-badge {
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.22);
+      font-weight: 700;
+    }
+    .order-tab:not(.active) .tab-badge {
+      background: var(--border);
+      color: var(--text-muted);
+    }
+    .rev-expr-hint {
+      font-size: 0.72rem;
+      color: var(--primary);
+      text-align: center;
+      font-weight: 700;
+      min-height: 15px;
+    }
+    .rev-summary-table td, .rev-summary-table th {
+      padding: 8px 10px;
+      font-size: 0.85rem;
+    }
+    .rev-row-uncounted {
+      background: rgba(217, 119, 6, 0.08);
+    }
+    .rev-row-diff {
+      background: rgba(37, 99, 235, 0.07);
+    }
+
   </style>
 </head>
 <body>
@@ -798,21 +861,26 @@
       </div>
     </section>
 
-    <!-- 3. SHIPPING / ORDERS (ОТГРУЗКА И ЗАДАНИЯ НА СБОРКУ) -->
+    <!-- 3. SHIPPING / ORDERS (НЕСКОЛЬКО ЗАКАЗОВ ОДНОВРЕМЕННО) -->
     <section id="view-shipping" class="view">
       <div class="page-title">
-        <span>📦 Отгрузка и формирование заказов</span>
+        <span>📦 Заказы и отгрузка</span>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-success" onclick="shipCurrentOrder()">🚀 Отправить заказ (списать остатки)</button>
+          <button type="button" class="btn btn-primary" onclick="createNewOrder()">+ Новый заказ</button>
+          <button type="button" class="btn btn-success" onclick="shipCurrentOrder()">🚀 Отправить текущий заказ</button>
         </div>
       </div>
 
+      <!-- Панель вкладок активных заказов -->
+      <div id="order-tabs-bar" class="order-tabs-bar"></div>
+
       <div class="card card-highlight">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <h3 style="margin:0;">1. Задание на заказ (сколько чего надо)</h3>
-          <div style="display:flex; gap:8px;">
-            <button class="btn btn-primary btn-sm" id="btn-ship-cam-start" onclick="startScannerFor('ship')">📷 Сканер при сборке</button>
-            <button class="btn btn-danger btn-sm" id="btn-ship-cam-stop" onclick="stopAllScanners()" style="display:none;">⏹️ Закрыть</button>
+          <h3 style="margin:0;">1. Задание на заказ: <span id="active-order-heading" style="color:var(--primary);">—</span></h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-ship-cam-start" onclick="startScannerFor('ship')">📷 Сканер при сборке</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btn-ship-cam-stop" onclick="stopAllScanners()" style="display:none;">⏹️ Закрыть</button>
+            <button type="button" class="btn btn-sm" onclick="deleteActiveOrder()" title="Удалить черновик заказа">🗑️ Удалить черновик</button>
           </div>
         </div>
 
@@ -833,15 +901,15 @@
         <div class="form-grid form-grid-3" style="margin-bottom:12px;">
           <div class="field">
             <label>Клиент / Точка / Получатель</label>
-            <input type="text" id="ship-client" class="input" placeholder="Например: Магазин №2 / ИП Иванов" />
+            <input type="text" id="ship-client" class="input" placeholder="Например: Магазин №2 / ИП Иванов" oninput="updateActiveOrderMeta()" />
           </div>
           <div class="field">
             <label>Номер заказа / Задания</label>
-            <input type="text" id="ship-order-num" class="input" placeholder="Например: ЗАКАЗ-108" />
+            <input type="text" id="ship-order-num" class="input" placeholder="Например: ЗАКАЗ-108" oninput="updateActiveOrderMeta()" />
           </div>
           <div class="field">
             <label>Комментарий к отправке</label>
-            <input type="text" id="ship-note" class="input" placeholder="Доставка, самовывоз..." />
+            <input type="text" id="ship-note" class="input" placeholder="Доставка, самовывоз..." oninput="updateActiveOrderMeta()" />
           </div>
         </div>
 
@@ -855,21 +923,21 @@
             <input type="number" step="any" id="ship-need-qty" class="input" value="1" min="0.001" />
           </div>
           <div style="display:flex; gap:8px;">
-            <button class="btn btn-primary" onclick="addTaskToOrder()">+ В задание заказа</button>
-            <button class="btn" onclick="fillPickedToNeed()">Собрать всё по норме</button>
+            <button type="button" class="btn btn-primary" onclick="addTaskToOrder()">+ В задание</button>
+            <button type="button" class="btn" onclick="fillPickedToNeed()">Собрать всё</button>
           </div>
         </div>
       </div>
 
       <div class="card card-success">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <h3 style="margin:0;">2. Формирование и сборка заказа</h3>
+          <h3 style="margin:0;">2. Сборка текущего заказа</h3>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <span class="badge badge-info" style="padding:6px 10px;">Надо: <b id="ship-sum-need">0</b></span>
             <span class="badge badge-ok" style="padding:6px 10px;">Собрано: <b id="ship-sum-picked">0</b></span>
-            <button class="btn btn-sm" onclick="copyOrderSummary()">📋 Текст заказа</button>
-            <button class="btn btn-sm" onclick="exportOrderJSON()">💾 Файл заказа (.json)</button>
-            <button class="btn btn-sm" onclick="clearOrderDraft()">Очистить</button>
+            <button type="button" class="btn btn-sm" onclick="copyOrderSummary()">📋 Текст заказа</button>
+            <button type="button" class="btn btn-sm" onclick="exportOrderJSON()">💾 Файл заказа (.json)</button>
+            <button type="button" class="btn btn-sm" onclick="clearOrderDraft()">Очистить позиции</button>
           </div>
         </div>
         <div id="shipping-order-list"></div>
@@ -984,7 +1052,7 @@
       <div class="page-title">
         <span>📝 Проведение ревизии</span>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-success" onclick="finishRevision()">✅ Завершить и провести ревизию</button>
+          <button type="button" class="btn btn-success" onclick="openRevisionPreview()">✅ Проверить и провести ревизию</button>
         </div>
       </div>
 
@@ -1290,6 +1358,36 @@
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:14px;">
         <button type="button" class="btn btn-primary btn-sm" onclick="closeModal('link-barcode-modal'); openProductModal(null, document.getElementById('link-bc-code').value);">+ Создать новый товар</button>
         <button type="button" class="btn" onclick="closeModal('link-barcode-modal')">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Revision Preview (Промежуточное окно сверки факта) -->
+  <div class="modal-backdrop" id="revision-preview-modal">
+    <div class="modal" style="max-width:740px;">
+      <div class="modal-header">
+        <h3 class="modal-title">📋 Сверка перед проведением ревизии</h3>
+        <button type="button" class="btn btn-icon" onclick="closeModal('revision-preview-modal')">✕</button>
+      </div>
+      <div id="rev-preview-summary" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;"></div>
+      <div id="rev-preview-warning" style="display:none; padding:10px 12px; border-radius:9px; background:var(--warning-bg); color:var(--warning); font-size:0.86rem; font-weight:600; margin-bottom:12px;"></div>
+      <div class="table-wrap" style="max-height:360px; overflow-y:auto; margin-bottom:14px;">
+        <table class="rev-summary-table" style="min-width:480px;">
+          <thead>
+            <tr>
+              <th>Товар</th>
+              <th>По базе</th>
+              <th>Факт (расчет)</th>
+              <th>Разница</th>
+              <th>Статус</th>
+            </tr>
+          </thead>
+          <tbody id="rev-preview-tbody"></tbody>
+        </table>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <button type="button" class="btn" onclick="closeModal('revision-preview-modal')">← Вернуться и досчитать</button>
+        <button type="button" class="btn btn-success" id="btn-confirm-revision" onclick="commitRevisionFromPreview()">✅ Подтвердить и обновить остатки</button>
       </div>
     </div>
   </div>
@@ -2157,19 +2255,133 @@
       }
     }
 
-    // --- SHIPPING / ORDERS ---
+    // --- SHIPPING / MULTI-ORDERS ---
+    function ensureOrdersState() {
+      if (!Array.isArray(db.orders)) db.orders = [];
+      // Migrate legacy single orderDraft if present
+      if (Array.isArray(db.orderDraft) && db.orderDraft.length && db.orders.length === 0) {
+        db.orders.push({
+          id: uid(),
+          orderNum: "ЗАКАЗ-1",
+          client: "",
+          note: "",
+          createdAt: new Date().toISOString(),
+          items: db.orderDraft.map(i => ({ ...i }))
+        });
+        db.orderDraft = [];
+      }
+      if (db.orders.length === 0) {
+        const first = {
+          id: uid(),
+          orderNum: "ЗАКАЗ-1",
+          client: "",
+          note: "",
+          createdAt: new Date().toISOString(),
+          items: []
+        };
+        db.orders.push(first);
+        db.activeOrderId = first.id;
+      }
+      if (!db.activeOrderId || !db.orders.some(o => o.id === db.activeOrderId)) {
+        db.activeOrderId = db.orders[0].id;
+      }
+    }
+
+    function getActiveOrder() {
+      ensureOrdersState();
+      return db.orders.find(o => o.id === db.activeOrderId) || db.orders[0];
+    }
+
+    function createNewOrder() {
+      ensureOrdersState();
+      const num = `ЗАКАЗ-${db.orders.length + 1}`;
+      const newOrd = {
+        id: uid(),
+        orderNum: num,
+        client: "",
+        note: "",
+        createdAt: new Date().toISOString(),
+        items: []
+      };
+      db.orders.push(newOrd);
+      db.activeOrderId = newOrd.id;
+      saveDB();
+      renderShipping();
+      showToast(`Создан новый заказ: ${num}`, "success");
+    }
+
+    function switchActiveOrder(orderId) {
+      ensureOrdersState();
+      if (!db.orders.some(o => o.id === orderId)) return;
+      db.activeOrderId = orderId;
+      saveDB();
+      renderShipping();
+    }
+
+    function updateActiveOrderMeta() {
+      const ord = getActiveOrder();
+      ord.client = document.getElementById("ship-client").value;
+      ord.orderNum = document.getElementById("ship-order-num").value;
+      ord.note = document.getElementById("ship-note").value;
+      saveDB();
+      renderOrderTabsOnly();
+      const h = document.getElementById("active-order-heading");
+      if (h) h.textContent = (ord.orderNum || "Без номера") + (ord.client ? " — " + ord.client : "");
+    }
+
+    function deleteActiveOrder() {
+      ensureOrdersState();
+      const ord = getActiveOrder();
+      if (!confirm(`Удалить черновик заказа «${ord.orderNum || "Без номера"}»?`)) return;
+      db.orders = db.orders.filter(o => o.id !== ord.id);
+      if (db.orders.length === 0) {
+        const fresh = {
+          id: uid(),
+          orderNum: "ЗАКАЗ-1",
+          client: "",
+          note: "",
+          createdAt: new Date().toISOString(),
+          items: []
+        };
+        db.orders.push(fresh);
+        db.activeOrderId = fresh.id;
+      } else {
+        db.activeOrderId = db.orders[0].id;
+      }
+      saveDB();
+      renderShipping();
+      showToast("Черновик заказа удален", "warn");
+    }
+
+    function renderOrderTabsOnly() {
+      ensureOrdersState();
+      const bar = document.getElementById("order-tabs-bar");
+      if (!bar) return;
+      bar.innerHTML = db.orders.map(o => {
+        const isActive = o.id === db.activeOrderId;
+        const label = (o.orderNum || "Заказ").trim();
+        const clientShort = o.client ? ` · ${o.client.trim().slice(0, 14)}` : "";
+        const count = Array.isArray(o.items) ? o.items.length : 0;
+        return `<button type="button" class="order-tab ${isActive ? "active" : ""}" onclick="switchActiveOrder('${o.id}')">
+          <span>${escapeHtml(label + clientShort)}</span>
+          <span class="tab-badge">${count}</span>
+        </button>`;
+      }).join("") + `<button type="button" class="btn btn-sm" onclick="createNewOrder()" style="margin-left:auto;">+ Заказ</button>`;
+    }
+
     function addTaskToOrder() {
+      const ord = getActiveOrder();
       const q = document.getElementById("ship-search").value.trim();
       const needQty = parseFloat(document.getElementById("ship-need-qty").value) || 1;
       if (!q) { showToast("Выберите или введите товар", "warn"); return; }
       const p = findProductByQuery(q);
       if (!p) { showToast("Товар не найден в базе", "error"); return; }
 
-      const existing = db.orderDraft.find(x => x.productId === p.id);
+      const existing = ord.items.find(x => x.productId === p.id);
       if (existing) {
         existing.needQty = Number((existing.needQty + needQty).toFixed(3));
       } else {
-        db.orderDraft.unshift({
+        ord.items.unshift({
           productId: p.id, name: p.name, barcode: p.barcode || "", unit: p.unit || "шт",
           needQty: Number(needQty.toFixed(3)), pickedQty: 0
         });
@@ -2178,27 +2390,29 @@
       document.getElementById("ship-need-qty").value = 1;
       saveDB();
       renderShipping();
-      showToast(`Задание добавлено: ${p.name} (надо ${needQty})`, "success");
+      showToast(`В ${ord.orderNum || "заказ"}: ${p.name} (надо ${needQty})`, "success");
     }
 
     function addOrIncrementOrderPick(prod, addPicked = 1) {
-      let item = db.orderDraft.find(x => x.productId === prod.id);
+      const ord = getActiveOrder();
+      let item = ord.items.find(x => x.productId === prod.id);
       if (!item) {
         item = {
           productId: prod.id, name: prod.name, barcode: prod.barcode || "", unit: prod.unit || "шт",
           needQty: addPicked, pickedQty: addPicked
         };
-        db.orderDraft.unshift(item);
+        ord.items.unshift(item);
       } else {
         item.pickedQty = Number((item.pickedQty + addPicked).toFixed(3));
       }
       saveDB();
       renderShipping();
-      showToast(`Собрано: ${prod.name} (итого ${item.pickedQty})`, "success");
+      showToast(`Собрано в ${ord.orderNum || "заказ"}: ${prod.name} (итого ${item.pickedQty})`, "success");
     }
 
     function setOrderNeedQty(productId, val) {
-      const item = db.orderDraft.find(x => x.productId === productId);
+      const ord = getActiveOrder();
+      const item = ord.items.find(x => x.productId === productId);
       if (!item) return;
       item.needQty = Math.max(0, parseFloat(val) || 0);
       saveDB();
@@ -2206,7 +2420,8 @@
     }
 
     function setOrderPickedQty(productId, val) {
-      const item = db.orderDraft.find(x => x.productId === productId);
+      const ord = getActiveOrder();
+      const item = ord.items.find(x => x.productId === productId);
       if (!item) return;
       item.pickedQty = Math.max(0, parseFloat(val) || 0);
       saveDB();
@@ -2214,8 +2429,9 @@
     }
 
     function fillPickedToNeed() {
-      if (!db.orderDraft.length) return;
-      db.orderDraft.forEach(item => {
+      const ord = getActiveOrder();
+      if (!ord.items.length) return;
+      ord.items.forEach(item => {
         const p = db.products.find(x => x.id === item.productId);
         const avail = p ? Math.max(0, p.qty) : item.needQty;
         item.pickedQty = Number(Math.min(item.needQty, avail).toFixed(3));
@@ -2226,34 +2442,38 @@
     }
 
     function removeOrderItem(productId) {
-      db.orderDraft = db.orderDraft.filter(x => x.productId !== productId);
+      const ord = getActiveOrder();
+      ord.items = ord.items.filter(x => x.productId !== productId);
       saveDB();
       renderShipping();
     }
 
     function clearOrderDraft() {
-      if (!db.orderDraft.length || !confirm("Очистить текущий заказ?")) return;
-      db.orderDraft = [];
+      const ord = getActiveOrder();
+      if (!ord.items.length || !confirm(`Очистить позиции в заказе «${ord.orderNum || "Без номера"}»?`)) return;
+      ord.items = [];
       saveDB();
       renderShipping();
     }
 
     function buildOrderText() {
-      const client = document.getElementById("ship-client").value.trim() || "Клиент не указан";
-      const num = document.getElementById("ship-order-num").value.trim() || "Без номера";
-      const note = document.getElementById("ship-note").value.trim();
+      const ord = getActiveOrder();
+      const client = (ord.client || "").trim() || "Клиент не указан";
+      const num = (ord.orderNum || "").trim() || "Без номера";
+      const note = (ord.note || "").trim();
       const lines = [
         `Заказ: ${num}`,
         `Получатель: ${client}`,
         note ? `Комментарий: ${note}` : null,
         "---",
-        ...db.orderDraft.map((i, idx) => `${idx + 1}. ${i.name} — надо: ${i.needQty} ${i.unit}, собрано: ${i.pickedQty} ${i.unit}`)
+        ...ord.items.map((i, idx) => `${idx + 1}. ${i.name} — надо: ${i.needQty} ${i.unit}, собрано: ${i.pickedQty} ${i.unit}`)
       ].filter(Boolean);
       return lines.join("\n");
     }
 
     function copyOrderSummary() {
-      if (!db.orderDraft.length) { showToast("Заказ пуст", "warn"); return; }
+      const ord = getActiveOrder();
+      if (!ord.items.length) { showToast("Заказ пуст", "warn"); return; }
       const txt = buildOrderText();
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(txt).then(() => showToast("Текст заказа скопирован", "success")).catch(() => alert(txt));
@@ -2263,29 +2483,31 @@
     }
 
     function exportOrderJSON() {
-      if (!db.orderDraft.length) { showToast("Заказ пуст", "warn"); return; }
+      const ord = getActiveOrder();
+      if (!ord.items.length) { showToast("Заказ пуст", "warn"); return; }
       const payload = {
         type: "skladpro_order_v3",
         createdAt: new Date().toISOString(),
-        client: document.getElementById("ship-client").value.trim(),
-        orderNum: document.getElementById("ship-order-num").value.trim(),
-        note: document.getElementById("ship-note").value.trim(),
-        items: db.orderDraft
+        client: (ord.client || "").trim(),
+        orderNum: (ord.orderNum || "").trim(),
+        note: (ord.note || "").trim(),
+        items: ord.items
       };
       downloadFile(`zakaz-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(payload, null, 2), "application/json");
       showToast("Файл заказа сохранен", "success");
     }
 
     function shipCurrentOrder() {
-      if (!db.orderDraft.length) { showToast("В заказе нет позиций", "warn"); return; }
-      const itemsToShip = db.orderDraft.filter(i => i.pickedQty > 0);
+      const ord = getActiveOrder();
+      if (!ord.items.length) { showToast("В заказе нет позиций", "warn"); return; }
+      const itemsToShip = ord.items.filter(i => i.pickedQty > 0);
       if (!itemsToShip.length) { showToast("Укажите собранное количество (> 0) для отправки", "warn"); return; }
 
-      const client = document.getElementById("ship-client").value.trim() || "Клиент не указан";
-      const orderNum = document.getElementById("ship-order-num").value.trim() || "Без номера";
-      const note = document.getElementById("ship-note").value.trim();
+      const client = (ord.client || "").trim() || "Клиент не указан";
+      const orderNum = (ord.orderNum || "").trim() || "Без номера";
+      const note = (ord.note || "").trim();
 
-      if (!confirm(`Отправить заказ (${itemsToShip.length} поз.) и списать собранное количество с остатков?`)) return;
+      if (!confirm(`Отправить заказ «${orderNum}» (${itemsToShip.length} поз.) и списать собранное количество с остатков?`)) return;
 
       const label = `Отгрузка: ${orderNum} (${client})${note ? " — " + note : ""}`;
       let totalShipped = 0;
@@ -2307,23 +2529,42 @@
         items: itemsToShip.map(i => ({ ...i }))
       });
 
-      db.orderDraft = [];
-      document.getElementById("ship-client").value = "";
-      document.getElementById("ship-order-num").value = "";
-      document.getElementById("ship-note").value = "";
+      // Remove shipped order tab and switch to next available or create fresh
+      db.orders = db.orders.filter(o => o.id !== ord.id);
+      if (db.orders.length === 0) {
+        const nextOrd = { id: uid(), orderNum: "ЗАКАЗ-1", client: "", note: "", createdAt: new Date().toISOString(), items: [] };
+        db.orders.push(nextOrd);
+        db.activeOrderId = nextOrd.id;
+      } else {
+        db.activeOrderId = db.orders[0].id;
+      }
       saveDB();
       renderAll();
-      showToast("Заказ отправлен, остатки списаны!", "success");
+      showToast(`Заказ «${orderNum}» отправлен, остатки списаны!`, "success");
     }
 
     function renderShipping() {
-      const sumNeed = db.orderDraft.reduce((s, i) => s + Number(i.needQty || 0), 0);
-      const sumPicked = db.orderDraft.reduce((s, i) => s + Number(i.pickedQty || 0), 0);
+      const ord = getActiveOrder();
+      renderOrderTabsOnly();
+
+      const h = document.getElementById("active-order-heading");
+      if (h) h.textContent = (ord.orderNum || "Без номера") + (ord.client ? " — " + ord.client : "");
+
+      const clientEl = document.getElementById("ship-client");
+      const numEl = document.getElementById("ship-order-num");
+      const noteEl = document.getElementById("ship-note");
+      if (clientEl && document.activeElement !== clientEl) clientEl.value = ord.client || "";
+      if (numEl && document.activeElement !== numEl) numEl.value = ord.orderNum || "";
+      if (noteEl && document.activeElement !== noteEl) noteEl.value = ord.note || "";
+
+      const items = Array.isArray(ord.items) ? ord.items : [];
+      const sumNeed = items.reduce((s, i) => s + Number(i.needQty || 0), 0);
+      const sumPicked = items.reduce((s, i) => s + Number(i.pickedQty || 0), 0);
       document.getElementById("ship-sum-need").textContent = Number(sumNeed.toFixed(2));
       document.getElementById("ship-sum-picked").textContent = Number(sumPicked.toFixed(2));
 
       const box = document.getElementById("shipping-order-list");
-      if (!db.orderDraft.length) {
+      if (!items.length) {
         box.innerHTML = `<div class="empty-state">Заказ пуст. Добавьте позиции по заданию выше или сканируйте при сборке.</div>`;
       } else {
         box.innerHTML = `
@@ -2333,7 +2574,7 @@
                 <tr><th>Товар</th><th>Остаток</th><th>Надо</th><th>Собрано</th><th>Статус</th><th></th></tr>
               </thead>
               <tbody>
-                ${db.orderDraft.map(i => {
+                ${items.map(i => {
                   const p = db.products.find(x => x.id === i.productId);
                   const stockQty = p ? p.qty : 0;
                   const diff = Number((i.pickedQty - i.needQty).toFixed(3));
@@ -2349,13 +2590,13 @@
                       </td>
                       <td>
                         <div style="display:flex; gap:4px; align-items:center;">
-                          <button class="btn btn-sm" onclick="setOrderPickedQty('${i.productId}', ${Math.max(0, i.pickedQty - 1)})">−1</button>
+                          <button type="button" class="btn btn-sm" onclick="setOrderPickedQty('${i.productId}', ${Math.max(0, i.pickedQty - 1)})">−1</button>
                           <input type="number" step="any" class="input" style="width:82px;" value="${i.pickedQty}" onchange="setOrderPickedQty('${i.productId}', this.value)" />
-                          <button class="btn btn-sm" onclick="setOrderPickedQty('${i.productId}', ${i.pickedQty + 1})">+1</button>
+                          <button type="button" class="btn btn-sm" onclick="setOrderPickedQty('${i.productId}', ${i.pickedQty + 1})">+1</button>
                         </div>
                       </td>
                       <td>${stBadge}</td>
-                      <td><button class="btn btn-sm" onclick="removeOrderItem('${i.productId}')">✕</button></td>
+                      <td><button type="button" class="btn btn-sm" onclick="removeOrderItem('${i.productId}')">✕</button></td>
                     </tr>
                   `;
                 }).join("")}
@@ -2574,9 +2815,31 @@
       renderRecountSession();
     }
 
-    // --- REVISION (ПРОВЕДЕНИЕ РЕВИЗИИ) ---
+    // --- REVISION (ПРОВЕДЕНИЕ РЕВИЗИИ С СУММИРОВАНИЕМ "5+10" И ПРЕДПРОСМОТРОМ) ---
     let selectedRevisionMode = "group";
     let highlightedRevisionCardId = null;
+
+    function evalFactExpression(raw) {
+      const s = String(raw ?? "").trim().replace(/,/g, ".").replace(/\s+/g, "");
+      if (!s) return { valid: false, value: "", hasOps: false };
+      // Allow only digits, dots, plus, minus
+      if (!/^[+-]?\d*\.?\d+([+-]\d*\.?\d+)*$/.test(s)) {
+        // Also tolerate trailing operator while user is still typing e.g. "5+"
+        const trimmed = s.replace(/[+-]+$/, "");
+        if (/^[+-]?\d*\.?\d+([+-]\d*\.?\d+)*$/.test(trimmed)) {
+          return evalFactExpression(trimmed);
+        }
+        return { valid: false, value: "", hasOps: false };
+      }
+      const tokens = s.match(/[+-]?\d*\.?\d+/g) || [];
+      let sum = 0;
+      for (const tok of tokens) {
+        const n = parseFloat(tok);
+        if (Number.isFinite(n)) sum += n;
+      }
+      const rounded = Math.max(0, Number(sum.toFixed(3)));
+      return { valid: true, value: rounded, hasOps: tokens.length > 1 || /[+-]/.test(s.slice(1)) };
+    }
 
     function ensureRevisionState() {
       if (!Array.isArray(db.revisionCards)) db.revisionCards = [];
@@ -2620,6 +2883,7 @@
         category: p.category || "Общее",
         unit: p.unit || "шт",
         systemQty: Number(p.qty || 0),
+        factExpr: factDefault === null ? "" : String(factDefault),
         factQty: factDefault === null ? "" : factDefault,
         touched: factDefault !== null
       };
@@ -2698,9 +2962,7 @@
       if (focusCard) {
         setTimeout(() => {
           const el = document.getElementById("rev-card-" + card.productId);
-          if (el) {
-            el.scrollIntoView({ behavior: "smooth", block: "center" });
-          }
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
         }, 60);
       }
     }
@@ -2723,8 +2985,10 @@
           return;
         }
       } else {
-        const curFact = card.factQty === "" || card.factQty === null || isNaN(Number(card.factQty)) ? 0 : Number(card.factQty);
-        card.factQty = Number((curFact + 1).toFixed(3));
+        const prevExpr = (card.factExpr !== undefined && card.factExpr !== "") ? String(card.factExpr).trim() : (card.touched && card.factQty !== "" ? String(card.factQty) : "");
+        card.factExpr = prevExpr ? `${prevExpr}+1` : "1";
+        const parsed = evalFactExpression(card.factExpr);
+        card.factQty = parsed.valid ? parsed.value : 1;
         card.touched = true;
         showToast(`Найдено: ${prod.name} · факт: ${card.factQty}`, "success");
       }
@@ -2743,21 +3007,35 @@
       ensureRevisionState();
       const card = db.revisionCards.find(c => c.productId === productId);
       if (!card) return;
-      if (rawVal === "" || rawVal === null || rawVal === undefined) {
+      card.factExpr = rawVal === null || rawVal === undefined ? "" : String(rawVal);
+
+      const parsed = evalFactExpression(card.factExpr);
+      if (!card.factExpr.trim()) {
         card.factQty = "";
         card.touched = false;
-      } else {
-        const parsed = parseFloat(rawVal);
-        card.factQty = Number.isFinite(parsed) ? Math.max(0, Number(parsed.toFixed(3))) : "";
-        card.touched = card.factQty !== "";
+      } else if (parsed.valid) {
+        card.factQty = parsed.value;
+        card.touched = true;
       }
+
       saveDB();
       updateRevisionStatsOnly();
+
+      const hintEl = document.getElementById("rev-hint-" + productId);
+      if (hintEl) {
+        hintEl.textContent = (parsed.valid && parsed.hasOps) ? `= ${parsed.value} ${card.unit || ""}` : "";
+      }
+
       const cardEl = document.getElementById("rev-card-" + productId);
-      if (cardEl) cardEl.classList.toggle("counted", card.touched);
+      if (cardEl) {
+        const hasDiff = card.touched && card.factQty !== "" && Number(card.factQty) !== Number(card.systemQty);
+        cardEl.classList.toggle("counted", card.touched && !hasDiff);
+        cardEl.classList.toggle("has-diff", hasDiff);
+      }
+
       const diffBadge = document.getElementById("rev-diff-" + productId);
       if (diffBadge) {
-        if (!card.touched) {
+        if (!card.touched || card.factQty === "") {
           diffBadge.className = "badge badge-warn";
           diffBadge.textContent = "Не указано";
         } else {
@@ -2774,6 +3052,7 @@
       if (!card) return;
       const base = card.touched && card.factQty !== "" ? Number(card.factQty) : Number(card.systemQty || 0);
       const next = Math.max(0, Number((base + delta).toFixed(3)));
+      card.factExpr = String(next);
       card.factQty = next;
       card.touched = true;
       highlightedRevisionCardId = productId;
@@ -2785,7 +3064,9 @@
       ensureRevisionState();
       const card = db.revisionCards.find(c => c.productId === productId);
       if (!card) return;
-      card.factQty = Number(card.systemQty || 0);
+      const sysVal = Number(card.systemQty || 0);
+      card.factExpr = String(sysVal);
+      card.factQty = sysVal;
       card.touched = true;
       highlightedRevisionCardId = productId;
       saveDB();
@@ -2844,6 +3125,10 @@
 
       container.innerHTML = filtered.map(c => {
         const isFlash = highlightedRevisionCardId === c.productId;
+        const displayExpr = (c.factExpr !== undefined && c.factExpr !== "") ? c.factExpr : (c.factQty === "" ? "" : String(c.factQty));
+        const parsed = evalFactExpression(displayExpr);
+        const hintText = (parsed.valid && parsed.hasOps) ? `= ${parsed.value} ${c.unit || ""}` : "";
+
         let diffBadgeHtml = `<span id="rev-diff-${c.productId}" class="badge badge-warn">Не указано</span>`;
         if (c.touched && c.factQty !== "") {
           const diff = Number((Number(c.factQty) - Number(c.systemQty)).toFixed(3));
@@ -2870,14 +3155,15 @@
                 <div class="rev-sys-val">${c.systemQty} <span style="font-size:0.8rem; font-weight:600; color:var(--text-muted);">${escapeHtml(c.unit)}</span></div>
               </div>
               <div class="rev-fact-box">
-                <div class="rev-sys-label" style="text-align:center;">Факт</div>
+                <div class="rev-sys-label" style="text-align:center;">Факт (можно 5+10)</div>
                 <div class="rev-fact-controls">
                   <button type="button" class="btn btn-step" onclick="stepRevisionFact('${c.productId}', -1)">−</button>
-                  <input type="number" step="any" min="0" class="input" style="flex:1; min-width:56px; text-align:center; padding:8px 4px; font-size:1.1rem; font-weight:800;"
-                    placeholder="—" value="${c.factQty === "" ? "" : c.factQty}"
+                  <input type="text" inputmode="text" class="input mono" style="flex:1; min-width:72px; text-align:center; padding:8px 4px; font-size:1.05rem; font-weight:800;"
+                    placeholder="5+10" value="${escapeHtml(displayExpr)}"
                     oninput="setRevisionFact('${c.productId}', this.value)" />
                   <button type="button" class="btn btn-step" onclick="stepRevisionFact('${c.productId}', 1)">+</button>
                 </div>
+                <div id="rev-hint-${c.productId}" class="rev-expr-hint">${escapeHtml(hintText)}</div>
               </div>
             </div>
             <div class="rev-quick-row">
@@ -2917,16 +3203,72 @@
       renderRevision();
     }
 
-    function finishRevision() {
+    function openRevisionPreview() {
       ensureRevisionState();
-      const countedCards = db.revisionCards.filter(c => c.touched && c.factQty !== "");
-      if (!countedCards.length) {
-        showToast("Введите фактическое количество хотя бы по одной карточке", "warn");
+      if (!db.revisionCards.length) {
+        showToast("Лист ревизии пуст", "warn");
         return;
       }
+
+      const total = db.revisionCards.length;
+      const counted = db.revisionCards.filter(c => c.touched && c.factQty !== "");
+      const uncounted = db.revisionCards.filter(c => !c.touched || c.factQty === "");
+      const diffs = counted.filter(c => Number(c.factQty) !== Number(c.systemQty));
+
+      document.getElementById("rev-preview-summary").innerHTML = `
+        <span class="badge badge-info">Всего позиций: <b>${total}</b></span>
+        <span class="badge badge-ok">Посчитано: <b>${counted.length}</b></span>
+        <span class="badge badge-warn">Не посчитано: <b>${uncounted.length}</b></span>
+        <span class="badge badge-danger">С расхождениями: <b>${diffs.length}</b></span>
+      `;
+
+      const warnEl = document.getElementById("rev-preview-warning");
+      if (uncounted.length > 0) {
+        warnEl.style.display = "block";
+        warnEl.textContent = `Внимание: ${uncounted.length} поз. ещё не посчитаны — их остатки в базе НЕ изменятся. Можно вернуться и досчитать или провести только посчитанные.`;
+      } else {
+        warnEl.style.display = "none";
+      }
+
+      const confirmBtn = document.getElementById("btn-confirm-revision");
+      confirmBtn.disabled = counted.length === 0;
+      confirmBtn.textContent = counted.length
+        ? `✅ Подтвердить и обновить (${counted.length} поз.)`
+        : "Нет посчитанных позиций";
+
+      const tbody = document.getElementById("rev-preview-tbody");
+      tbody.innerHTML = db.revisionCards.map(c => {
+        const isCounted = c.touched && c.factQty !== "";
+        const diff = isCounted ? Number((Number(c.factQty) - Number(c.systemQty)).toFixed(3)) : null;
+        const rowClass = !isCounted ? "rev-row-uncounted" : (diff !== 0 ? "rev-row-diff" : "");
+        const exprNote = (c.factExpr && c.factExpr !== String(c.factQty)) ? `<div style="font-size:0.72rem; color:var(--text-muted);" class="mono">${escapeHtml(c.factExpr)}</div>` : "";
+        let statusHtml = `<span class="badge badge-warn">Пропущено</span>`;
+        if (isCounted) {
+          statusHtml = diff === 0
+            ? `<span class="badge badge-ok">Норма</span>`
+            : `<span class="badge ${diff > 0 ? "badge-info" : "badge-danger"}">Изменится</span>`;
+        }
+        return `
+          <tr class="${rowClass}">
+            <td><b>${escapeHtml(c.name)}</b></td>
+            <td>${c.systemQty} ${escapeHtml(c.unit)}</td>
+            <td>${isCounted ? `<b>${c.factQty}</b> ${escapeHtml(c.unit)}${exprNote}` : "—"}</td>
+            <td>${isCounted ? (diff > 0 ? `+${diff}` : diff) : "—"}</td>
+            <td>${statusHtml}</td>
+          </tr>
+        `;
+      }).join("");
+
+      openModal("revision-preview-modal");
+    }
+
+    function commitRevisionFromPreview() {
+      ensureRevisionState();
+      const countedCards = db.revisionCards.filter(c => c.touched && c.factQty !== "");
+      if (!countedCards.length) return;
+
       const titleInput = document.getElementById("rev-title-input");
       const title = (titleInput && titleInput.value.trim()) || db.revisionLabel || "Ревизия";
-      if (!confirm(`Провести ревизию «${title}» и обновить остатки по ${countedCards.length} карточкам?`)) return;
 
       let changedCount = 0;
       const noteLabel = `Ревизия: ${title}`;
@@ -2958,8 +3300,13 @@
       highlightedRevisionCardId = null;
       if (titleInput) titleInput.value = "";
       saveDB();
+      closeModal("revision-preview-modal");
       renderAll();
       showToast(`Ревизия проведена! Обновлено остатков: ${changedCount}`, "success");
+    }
+
+    function finishRevision() {
+      openRevisionPreview();
     }
 
     function renderRevision() {
@@ -2973,7 +3320,6 @@
       renderRevisionCards();
       renderRevisionHistory();
     }
-
 
     // --- RENDERING ALL ---
     function renderAll() {
