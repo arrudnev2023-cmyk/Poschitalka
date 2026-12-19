@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>СкладПро v5.1 — Быстрый сканер, Приемка, Заказы и Перенос базы</title>
+  <title>СкладПро v5.2 — Ревизия, Быстрый сканер, Приемка, Заказы и Перенос базы</title>
   <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js" type="text/javascript"></script>
   <style>
     :root {
@@ -492,6 +492,73 @@
     }
 
     .sync-step h4 { margin: 0 0 6px; font-size: 0.98rem; }
+
+    .rev-mode-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 720px) {
+      .rev-mode-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .rev-mode-btn {
+      text-align: left;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .rev-mode-btn.active {
+      border-color: var(--primary);
+      background: var(--info-bg);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+    }
+    .rev-cards-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 760px) {
+      .rev-cards-list { grid-template-columns: repeat(2, 1fr); }
+    }
+    .rev-item-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+    .rev-item-card.counted {
+      border-left: 4px solid var(--success);
+    }
+    .rev-item-card.scanned-flash {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.28);
+      background: var(--info-bg);
+    }
+    .rev-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: 6px 0 10px;
+    }
+    .rev-fact-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
   </style>
 </head>
 <body>
@@ -500,7 +567,7 @@
     <div class="brand">
       <div class="brand-badge">📦</div>
       <span>СкладПро</span>
-      <span class="brand-ver">v5.1</span>
+      <span class="brand-ver">v5.2</span>
     </div>
 
     <nav class="desktop-nav" aria-label="Основная навигация">
@@ -508,6 +575,7 @@
       <button class="nav-btn" data-view="receiving">🚚 Приемка</button>
       <button class="nav-btn" data-view="shipping">📦 Отгрузка / Заказы</button>
       <button class="nav-btn" data-view="stock">📋 База</button>
+      <button class="nav-btn" data-view="revision">📝 Ревизия</button>
       <button class="nav-btn" data-view="scanner">📷 Сканер</button>
       <button class="nav-btn" data-view="movements">🔄 Журнал</button>
       <button class="nav-btn" data-view="settings">📤 Перенос / База</button>
@@ -529,6 +597,7 @@
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-success" onclick="switchView('receiving')">🚚 Приемка</button>
           <button class="btn btn-primary" onclick="switchView('shipping')">📦 Отгрузка / Заказ</button>
+          <button class="btn btn-primary" onclick="switchView('revision')">📝 Провести ревизию</button>
           <button class="btn" onclick="openProductModal()">+ Товар</button>
         </div>
       </div>
@@ -830,6 +899,105 @@
           </div>
         </div>
         <div id="recount-session-list"></div>
+      </div>
+    </section>
+
+
+    <!-- 5B. REVISION (ПРОВЕДЕНИЕ РЕВИЗИИ) -->
+    <section id="view-revision" class="view">
+      <div class="page-title">
+        <span>📝 Проведение ревизии</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-success" onclick="finishRevision()">✅ Завершить и провести ревизию</button>
+        </div>
+      </div>
+
+      <div class="card card-highlight">
+        <h3 style="margin:0 0 10px;">1. Выбор режима ревизии</h3>
+        <div class="rev-mode-grid">
+          <button type="button" class="rev-mode-btn active" id="rev-mode-group-btn" onclick="selectRevisionMode('group')">
+            <div style="font-weight:800; font-size:0.95rem;">📂 По группе товаров</div>
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:3px;">Создаст карточки по выбранной категории из базы</div>
+          </button>
+          <button type="button" class="rev-mode-btn" id="rev-mode-all-btn" onclick="selectRevisionMode('all')">
+            <div style="font-weight:800; font-size:0.95rem;">🏭 Весь склад</div>
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:3px;">Загрузит карточки всех товаров из текущей базы</div>
+          </button>
+          <button type="button" class="rev-mode-btn" id="rev-mode-blank-btn" onclick="selectRevisionMode('blank')">
+            <div style="font-weight:800; font-size:0.95rem;">📄 Пустая ревизия</div>
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:3px;">Чистый лист: добавляйте позиции сканом или поиском</div>
+          </button>
+        </div>
+
+        <div id="rev-group-picker" style="display:flex; flex-wrap:wrap; gap:8px; align-items:end; margin-bottom:10px;">
+          <div class="field" style="flex:1; min-width:220px; margin:0;">
+            <label for="rev-category-select">Группа / категория товаров</label>
+            <select id="rev-category-select" class="input"></select>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="startRevisionFromSetup()">🚀 Сформировать карточки</button>
+        </div>
+
+        <div id="rev-non-group-action" style="display:none; margin-bottom:10px;">
+          <button type="button" class="btn btn-primary" onclick="startRevisionFromSetup()">🚀 Начать ревизию</button>
+        </div>
+
+        <div class="form-grid form-grid-2">
+          <div class="field">
+            <label>Название / комментарий ревизии</label>
+            <input type="text" id="rev-title-input" class="input" placeholder="Например: Ревизия стеллажа А / Вечерняя сверка" />
+          </div>
+          <div class="field">
+            <label>Состояние ревизии</label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; padding-top:4px;">
+              <span class="badge badge-info">Карточек: <b id="rev-stat-total">0</b></span>
+              <span class="badge badge-ok">Введен факт: <b id="rev-stat-counted">0</b></span>
+              <span class="badge badge-warn">Расхождений: <b id="rev-stat-diff">0</b></span>
+              <button type="button" class="btn btn-sm" onclick="clearRevisionDraft()">Сбросить лист</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h3 style="margin:0;">2. Поиск, сканирование и карточки товаров</h3>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-rev-cam-start" onclick="startScannerFor('rev')">📷 Сканер штрихкода</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btn-rev-cam-stop" onclick="stopAllScanners()" style="display:none;">⏹️ Закрыть камеру</button>
+          </div>
+        </div>
+
+        <div id="rev-scanner-wrap" style="display:none; margin-bottom:12px;">
+          <div class="cam-stage">
+            <video id="rev-video" playsinline muted autoplay></video>
+            <div class="cam-aim-overlay">
+              <div class="cam-aim-box"><div class="cam-laser"></div></div>
+              <div class="cam-hud">
+                <span class="cam-pill" id="rev-engine-pill">Сканер...</span>
+                <span class="cam-pill" id="rev-last-pill">Наведите на код</span>
+              </div>
+            </div>
+          </div>
+          <div id="rev-cam-status" class="cam-error-box" style="display:none;"></div>
+        </div>
+
+        <div class="form-grid form-grid-2" style="margin-bottom:12px; align-items:end;">
+          <div class="field">
+            <label for="rev-search-input">Поиск карточки по названию, артикулу или штрихкоду</label>
+            <input type="search" id="rev-search-input" class="input" placeholder="Начните вводить название или артикул..." oninput="renderRevisionCards()" />
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn" onclick="document.getElementById('rev-search-input').value=''; renderRevisionCards();">Показать все</button>
+            <button type="button" class="btn" onclick="openAddItemToRevisionModal()">+ Добавить позицию в лист</button>
+          </div>
+        </div>
+
+        <div id="rev-cards-container" class="rev-cards-list"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px;">3. История проведенных ревизий</h3>
+        <div id="revision-history"></div>
       </div>
     </section>
 
@@ -1377,7 +1545,7 @@
       }
       activeTrack = null;
 
-      ["main", "rec", "ship"].forEach(t => {
+      ["main", "rec", "ship", "rev"].forEach(t => {
         const video = document.getElementById(t + "-video");
         if (video) {
           try { video.pause(); video.srcObject = null; } catch (_) {}
@@ -1457,6 +1625,9 @@
         } else {
           showToast(`Штрихкод «${code}» не найден в базе`, "warn");
         }
+      }
+      } else if (target === "rev") {
+        handleRevisionBarcodeScan(code);
       }
     }
 
@@ -2119,6 +2290,7 @@
         </div>
       `;
       renderRecountSession();
+      renderRevision();
     }
 
     function adjustSessionQty(productId, delta) {
@@ -2196,6 +2368,376 @@
       saveDB();
       renderRecountSession();
     }
+
+    // --- REVISION (ПРОВЕДЕНИЕ РЕВИЗИИ) ---
+    let selectedRevisionMode = "group";
+    let highlightedRevisionCardId = null;
+
+    function ensureRevisionState() {
+      if (!Array.isArray(db.revisionCards)) db.revisionCards = [];
+      if (!Array.isArray(db.revisionsHistory)) db.revisionsHistory = [];
+      if (typeof db.revisionLabel !== "string") db.revisionLabel = "";
+      if (typeof db.revisionMode !== "string") db.revisionMode = "group";
+    }
+
+    function selectRevisionMode(mode) {
+      ensureRevisionState();
+      selectedRevisionMode = mode;
+      db.revisionMode = mode;
+      ["group", "all", "blank"].forEach(m => {
+        const btn = document.getElementById("rev-mode-" + m + "-btn");
+        if (btn) btn.classList.toggle("active", m === mode);
+      });
+      const grpBox = document.getElementById("rev-group-picker");
+      const nonGrpBox = document.getElementById("rev-non-group-action");
+      if (grpBox) grpBox.style.display = mode === "group" ? "flex" : "none";
+      if (nonGrpBox) nonGrpBox.style.display = mode === "group" ? "none" : "block";
+      saveDB();
+    }
+
+    function populateRevisionCategorySelect() {
+      ensureRevisionState();
+      const sel = document.getElementById("rev-category-select");
+      if (!sel) return;
+      const prev = sel.value;
+      const cats = db.categories && db.categories.length ? db.categories : ["Общее"];
+      sel.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      if (prev && cats.includes(prev)) sel.value = prev;
+    }
+
+    function buildRevisionCardFromProduct(p, factDefault = null) {
+      return {
+        uid: uid(),
+        productId: p.id,
+        name: p.name,
+        sku: p.sku || "",
+        barcode: p.barcode || "",
+        category: p.category || "Общее",
+        unit: p.unit || "шт",
+        systemQty: Number(p.qty || 0),
+        factQty: factDefault === null ? "" : factDefault,
+        touched: factDefault !== null
+      };
+    }
+
+    function startRevisionFromSetup() {
+      ensureRevisionState();
+      const mode = selectedRevisionMode;
+      const titleInput = document.getElementById("rev-title-input");
+      let items = [];
+
+      if (mode === "group") {
+        const cat = document.getElementById("rev-category-select").value;
+        const matched = db.products.filter(p => (p.category || "Общее") === cat);
+        if (!matched.length) {
+          showToast(`В группе «${cat}» пока нет товаров`, "warn");
+          return;
+        }
+        items = matched.map(p => buildRevisionCardFromProduct(p, null));
+        if (titleInput && !titleInput.value.trim()) titleInput.value = `Ревизия: ${cat}`;
+      } else if (mode === "all") {
+        if (!db.products.length) {
+          showToast("База товаров пуста", "warn");
+          return;
+        }
+        items = db.products.map(p => buildRevisionCardFromProduct(p, null));
+        if (titleInput && !titleInput.value.trim()) titleInput.value = "Ревизия всего склада";
+      } else {
+        items = [];
+        if (titleInput && !titleInput.value.trim()) titleInput.value = "Пустая ревизия";
+      }
+
+      if (db.revisionCards.length && !confirm("Заменить текущий лист ревизии новым?")) return;
+
+      db.revisionCards = items;
+      db.revisionLabel = titleInput ? titleInput.value.trim() : "";
+      highlightedRevisionCardId = null;
+      saveDB();
+      renderRevision();
+      showToast(mode === "blank" ? "Создана пустая ревизия" : `Создано карточек: ${items.length}`, "success");
+    }
+
+    function openAddItemToRevisionModal() {
+      ensureRevisionState();
+      if (!db.products.length) {
+        showToast("Сначала добавьте товары в базу", "warn");
+        return;
+      }
+      const query = prompt("Введите название, артикул или штрихкод товара для добавления в ревизию:");
+      if (!query || !query.trim()) return;
+      const p = findProductByQuery(query.trim());
+      if (!p) {
+        showToast(`Товар «${query.trim()}» не найден в базе`, "warn");
+        return;
+      }
+      addProductToRevisionCards(p, true);
+    }
+
+    function addProductToRevisionCards(prod, focusCard = true) {
+      ensureRevisionState();
+      let card = db.revisionCards.find(c => c.productId === prod.id);
+      if (!card) {
+        card = buildRevisionCardFromProduct(prod, null);
+        db.revisionCards.unshift(card);
+        saveDB();
+      }
+      if (focusCard) {
+        highlightedRevisionCardId = card.productId;
+        const searchEl = document.getElementById("rev-search-input");
+        if (searchEl && searchEl.value.trim()) {
+          const matchesFilter = `${card.name} ${card.sku} ${card.barcode}`.toLowerCase().includes(searchEl.value.trim().toLowerCase());
+          if (!matchesFilter) searchEl.value = "";
+        }
+      }
+      renderRevision();
+      if (focusCard) {
+        setTimeout(() => {
+          const el = document.getElementById("rev-card-" + card.productId);
+          if (el) {
+            el.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }, 60);
+      }
+    }
+
+    function handleRevisionBarcodeScan(code) {
+      ensureRevisionState();
+      const prod = findProductByQuery(code);
+      if (!prod) {
+        showToast(`Штрихкод «${code}» не найден в базе`, "warn");
+        return;
+      }
+      let card = db.revisionCards.find(c => c.productId === prod.id);
+      if (!card) {
+        if (selectedRevisionMode === "blank") {
+          card = buildRevisionCardFromProduct(prod, 1);
+          db.revisionCards.unshift(card);
+          showToast(`Добавлено в ревизию: ${prod.name} (факт: 1)`, "success");
+        } else {
+          showToast(`Товар «${prod.name}» найден, но не входит в выбранную группу ревизии`, "warn");
+          return;
+        }
+      } else {
+        const curFact = card.factQty === "" || card.factQty === null || isNaN(Number(card.factQty)) ? 0 : Number(card.factQty);
+        card.factQty = Number((curFact + 1).toFixed(3));
+        card.touched = true;
+        showToast(`Найдено: ${prod.name} · факт: ${card.factQty}`, "success");
+      }
+
+      highlightedRevisionCardId = card.productId;
+      saveDB();
+      renderRevision();
+
+      setTimeout(() => {
+        const el = document.getElementById("rev-card-" + card.productId);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 60);
+    }
+
+    function setRevisionFact(productId, rawVal) {
+      ensureRevisionState();
+      const card = db.revisionCards.find(c => c.productId === productId);
+      if (!card) return;
+      if (rawVal === "" || rawVal === null || rawVal === undefined) {
+        card.factQty = "";
+        card.touched = false;
+      } else {
+        const parsed = parseFloat(rawVal);
+        card.factQty = Number.isFinite(parsed) ? Math.max(0, Number(parsed.toFixed(3))) : "";
+        card.touched = card.factQty !== "";
+      }
+      saveDB();
+      updateRevisionStatsOnly();
+      const cardEl = document.getElementById("rev-card-" + productId);
+      if (cardEl) cardEl.classList.toggle("counted", card.touched);
+      const diffBadge = document.getElementById("rev-diff-" + productId);
+      if (diffBadge) {
+        if (!card.touched) {
+          diffBadge.className = "badge badge-warn";
+          diffBadge.textContent = "Не указано";
+        } else {
+          const diff = Number((Number(card.factQty) - Number(card.systemQty)).toFixed(3));
+          diffBadge.className = "badge " + (diff === 0 ? "badge-ok" : (diff > 0 ? "badge-info" : "badge-danger"));
+          diffBadge.textContent = diff === 0 ? "Совпадает (0)" : (diff > 0 ? `+${diff}` : `${diff}`);
+        }
+      }
+    }
+
+    function stepRevisionFact(productId, delta) {
+      ensureRevisionState();
+      const card = db.revisionCards.find(c => c.productId === productId);
+      if (!card) return;
+      const base = card.touched && card.factQty !== "" ? Number(card.factQty) : Number(card.systemQty || 0);
+      const next = Math.max(0, Number((base + delta).toFixed(3)));
+      card.factQty = next;
+      card.touched = true;
+      highlightedRevisionCardId = productId;
+      saveDB();
+      renderRevision();
+    }
+
+    function updateRevisionStatsOnly() {
+      ensureRevisionState();
+      const total = db.revisionCards.length;
+      const counted = db.revisionCards.filter(c => c.touched && c.factQty !== "").length;
+      const diffs = db.revisionCards.filter(c => c.touched && c.factQty !== "" && Number(c.factQty) !== Number(c.systemQty)).length;
+      const elTotal = document.getElementById("rev-stat-total");
+      const elCounted = document.getElementById("rev-stat-counted");
+      const elDiff = document.getElementById("rev-stat-diff");
+      if (elTotal) elTotal.textContent = total;
+      if (elCounted) elCounted.textContent = counted;
+      if (elDiff) elDiff.textContent = diffs;
+    }
+
+    function renderRevisionCards() {
+      ensureRevisionState();
+      updateRevisionStatsOnly();
+      const container = document.getElementById("rev-cards-container");
+      if (!container) return;
+
+      const q = (document.getElementById("rev-search-input")?.value || "").trim().toLowerCase();
+      const filtered = db.revisionCards.filter(c => {
+        if (!q) return true;
+        const hay = `${c.name} ${c.sku || ""} ${c.barcode || ""} ${c.category || ""}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (!db.revisionCards.length) {
+        container.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Выберите режим выше и нажмите «Сформировать карточки» или «Начать ревизию».</div>`;
+        return;
+      }
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">По запросу «${escapeHtml(q)}» карточек не найдено.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(c => {
+        const isFlash = highlightedRevisionCardId === c.productId;
+        let diffBadgeHtml = `<span id="rev-diff-${c.productId}" class="badge badge-warn">Не указано</span>`;
+        if (c.touched && c.factQty !== "") {
+          const diff = Number((Number(c.factQty) - Number(c.systemQty)).toFixed(3));
+          const cls = diff === 0 ? "badge-ok" : (diff > 0 ? "badge-info" : "badge-danger");
+          const txt = diff === 0 ? "Совпадает (0)" : (diff > 0 ? `+${diff}` : `${diff}`);
+          diffBadgeHtml = `<span id="rev-diff-${c.productId}" class="badge ${cls}">${txt}</span>`;
+        }
+
+        return `
+          <div id="rev-card-${c.productId}" class="rev-item-card ${c.touched ? "counted" : ""} ${isFlash ? "scanned-flash" : ""}">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div style="font-weight:800; font-size:0.98rem;">${escapeHtml(c.name)}</div>
+              ${diffBadgeHtml}
+            </div>
+            <div class="rev-meta-row">
+              <span>Артикул: <b class="mono">${escapeHtml(c.sku || "—")}</b></span>
+              <span>·</span>
+              <span>Штрихкод: <b class="mono">${escapeHtml(c.barcode || "—")}</b></span>
+              <span>·</span>
+              <span>Группа: <b>${escapeHtml(c.category || "Общее")}</b></span>
+            </div>
+            <div style="font-size:0.88rem; margin-bottom:8px;">
+              Должно быть по базе: <b>${c.systemQty} ${escapeHtml(c.unit)}</b>
+            </div>
+            <div class="rev-fact-box">
+              <span style="font-size:0.82rem; font-weight:700; color:var(--text-muted);">Факт:</span>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <button type="button" class="btn btn-sm" onclick="stepRevisionFact('${c.productId}', -1)">−1</button>
+                <input type="number" step="any" min="0" class="input" style="width:94px; text-align:center; padding:7px 8px; font-weight:700;"
+                  placeholder="0" value="${c.factQty === "" ? "" : c.factQty}"
+                  oninput="setRevisionFact('${c.productId}', this.value)" />
+                <button type="button" class="btn btn-sm" onclick="stepRevisionFact('${c.productId}', 1)">+1</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderRevisionHistory() {
+      ensureRevisionState();
+      const box = document.getElementById("revision-history");
+      if (!box) return;
+      if (!db.revisionsHistory.length) {
+        box.innerHTML = `<div style="color:var(--text-muted); font-size:0.9rem;">Проведенных ревизий пока нет.</div>`;
+        return;
+      }
+      box.innerHTML = db.revisionsHistory.slice(0, 12).map(r => `
+        <div style="padding:10px 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-size:0.9rem;">
+          <div>
+            <strong>${escapeHtml(r.title || "Ревизия")}</strong>
+            <div style="font-size:0.78rem; color:var(--text-muted);">${new Date(r.date).toLocaleString("ru-RU")} · Проверено: ${r.countedCount} из ${r.totalCards}</div>
+          </div>
+          <div><span class="badge badge-info">Скорректировано: ${r.changedCount} поз.</span></div>
+        </div>
+      `).join("");
+    }
+
+    function clearRevisionDraft() {
+      ensureRevisionState();
+      if (!db.revisionCards.length || !confirm("Очистить текущий список ревизии?")) return;
+      db.revisionCards = [];
+      highlightedRevisionCardId = null;
+      saveDB();
+      renderRevision();
+    }
+
+    function finishRevision() {
+      ensureRevisionState();
+      const countedCards = db.revisionCards.filter(c => c.touched && c.factQty !== "");
+      if (!countedCards.length) {
+        showToast("Введите фактическое количество хотя бы по одной карточке", "warn");
+        return;
+      }
+      const titleInput = document.getElementById("rev-title-input");
+      const title = (titleInput && titleInput.value.trim()) || db.revisionLabel || "Ревизия";
+      if (!confirm(`Провести ревизию «${title}» и обновить остатки по ${countedCards.length} карточкам?`)) return;
+
+      let changedCount = 0;
+      const noteLabel = `Ревизия: ${title}`;
+
+      countedCards.forEach(c => {
+        const prod = db.products.find(p => p.id === c.productId);
+        if (!prod) return;
+        const before = Number(prod.qty || 0);
+        const after = Number(Number(c.factQty).toFixed(3));
+        if (before !== after) {
+          const delta = Number((after - before).toFixed(3));
+          prod.qty = after;
+          recordMovement("adjust", prod, delta, before, after, noteLabel);
+          changedCount++;
+        }
+      });
+
+      db.revisionsHistory.unshift({
+        id: uid(),
+        date: new Date().toISOString(),
+        title,
+        totalCards: db.revisionCards.length,
+        countedCount: countedCards.length,
+        changedCount
+      });
+
+      db.revisionCards = [];
+      db.revisionLabel = "";
+      highlightedRevisionCardId = null;
+      if (titleInput) titleInput.value = "";
+      saveDB();
+      renderAll();
+      showToast(`Ревизия проведена! Обновлено остатков: ${changedCount}`, "success");
+    }
+
+    function renderRevision() {
+      ensureRevisionState();
+      selectRevisionMode(selectedRevisionMode || db.revisionMode || "group");
+      populateRevisionCategorySelect();
+      const titleInput = document.getElementById("rev-title-input");
+      if (titleInput && !titleInput.value && db.revisionLabel) {
+        titleInput.value = db.revisionLabel;
+      }
+      renderRevisionCards();
+      renderRevisionHistory();
+    }
+
 
     // --- RENDERING ALL ---
     function renderAll() {
