@@ -525,15 +525,41 @@
     @media (min-width: 760px) {
       .rev-cards-list { grid-template-columns: repeat(2, 1fr); }
     }
+    .rev-progress-wrap {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .rev-progress-bar {
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .rev-progress-fill {
+      height: 100%;
+      background: var(--success);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
     .rev-item-card {
       background: var(--surface);
       border: 1.5px solid var(--border);
       border-radius: 12px;
-      padding: 13px;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
     }
     .rev-item-card.counted {
-      border-left: 4px solid var(--success);
+      border-left: 5px solid var(--success);
+    }
+    .rev-item-card.has-diff {
+      border-left: 5px solid var(--warning);
     }
     .rev-item-card.scanned-flash {
       border-color: var(--primary);
@@ -543,20 +569,70 @@
     .rev-meta-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
       font-size: 0.78rem;
       color: var(--text-muted);
-      margin: 6px 0 10px;
     }
-    .rev-fact-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .rev-compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
       gap: 10px;
+      align-items: stretch;
+    }
+    .rev-sys-box {
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+    }
+    .rev-sys-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+    }
+    .rev-sys-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+    }
+    .rev-fact-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .rev-fact-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .rev-fact-controls .btn-step {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      font-size: 1.1rem;
+      font-weight: 800;
+      border-radius: 9px;
+      flex-shrink: 0;
+    }
+    .rev-quick-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
     }
 
   </style>
@@ -992,6 +1068,13 @@
           </div>
         </div>
 
+        <div id="rev-progress-box" class="rev-progress-wrap" style="display:none;">
+          <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:700;">
+            <span>Прогресс пересчета</span>
+            <span id="rev-progress-text">0 из 0</span>
+          </div>
+          <div class="rev-progress-bar"><div id="rev-progress-fill" class="rev-progress-fill" style="width:0%;"></div></div>
+        </div>
         <div id="rev-cards-container" class="rev-cards-list"></div>
       </div>
 
@@ -1607,24 +1690,29 @@
       if (lastPill) lastPill.textContent = "✅ " + code;
 
       playBeep();
+      stopAllScanners();
+
+      const p = findProductByQuery(code);
+      if (!p) {
+        if (target === "main") {
+          handleScannedCode(code);
+        } else {
+          showToast(`Штрихкод «${code}» не найден в базе`, "warn");
+        }
+        setTimeout(() => {
+          if (confirm(`Штрихкод «${code}» не найден в базе. Создать новый товар с этим штрихкодом?`)) {
+            openProductModal(null, code);
+          }
+        }, 60);
+        return;
+      }
 
       if (target === "main") {
         handleScannedCode(code);
       } else if (target === "rec") {
-        const p = findProductByQuery(code);
-        if (p) {
-          addProductToReception(p, 1);
-        } else {
-          stopAllScanners();
-          openProductModal(null, code);
-        }
+        addProductToReception(p, 1);
       } else if (target === "ship") {
-        const p = findProductByQuery(code);
-        if (p) {
-          addOrIncrementOrderPick(p, 1);
-        } else {
-          showToast(`Штрихкод «${code}» не найден в базе`, "warn");
-        }
+        addOrIncrementOrderPick(p, 1);
       } else if (target === "rev") {
         handleRevisionBarcodeScan(code);
       }
@@ -2575,6 +2663,17 @@
       renderRevision();
     }
 
+    function setRevisionMatchSystem(productId) {
+      ensureRevisionState();
+      const card = db.revisionCards.find(c => c.productId === productId);
+      if (!card) return;
+      card.factQty = Number(card.systemQty || 0);
+      card.touched = true;
+      highlightedRevisionCardId = productId;
+      saveDB();
+      renderRevision();
+    }
+
     function updateRevisionStatsOnly() {
       ensureRevisionState();
       const total = db.revisionCards.length;
@@ -2586,6 +2685,20 @@
       if (elTotal) elTotal.textContent = total;
       if (elCounted) elCounted.textContent = counted;
       if (elDiff) elDiff.textContent = diffs;
+
+      const progBox = document.getElementById("rev-progress-box");
+      const progTxt = document.getElementById("rev-progress-text");
+      const progFill = document.getElementById("rev-progress-fill");
+      if (progBox && progTxt && progFill) {
+        if (total > 0) {
+          const pct = Math.round((counted / total) * 100);
+          progBox.style.display = "block";
+          progTxt.textContent = `${counted} из ${total} (${pct}%)`;
+          progFill.style.width = `${pct}%`;
+        } else {
+          progBox.style.display = "none";
+        }
+      }
     }
 
     function renderRevisionCards() {
@@ -2621,31 +2734,37 @@
           diffBadgeHtml = `<span id="rev-diff-${c.productId}" class="badge ${cls}">${txt}</span>`;
         }
 
+        const hasDiff = c.touched && c.factQty !== "" && Number(c.factQty) !== Number(c.systemQty);
         return `
-          <div id="rev-card-${c.productId}" class="rev-item-card ${c.touched ? "counted" : ""} ${isFlash ? "scanned-flash" : ""}">
+          <div id="rev-card-${c.productId}" class="rev-item-card ${c.touched ? (hasDiff ? "has-diff" : "counted") : ""} ${isFlash ? "scanned-flash" : ""}">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-              <div style="font-weight:800; font-size:0.98rem;">${escapeHtml(c.name)}</div>
+              <div style="font-weight:800; font-size:1rem; line-height:1.25;">${escapeHtml(c.name)}</div>
               ${diffBadgeHtml}
             </div>
             <div class="rev-meta-row">
-              <span>Артикул: <b class="mono">${escapeHtml(c.sku || "—")}</b></span>
-              <span>·</span>
-              <span>Штрихкод: <b class="mono">${escapeHtml(c.barcode || "—")}</b></span>
-              <span>·</span>
-              <span>Группа: <b>${escapeHtml(c.category || "Общее")}</b></span>
+              <span>Арт: <b class="mono">${escapeHtml(c.sku || "—")}</b></span>
+              <span>ШК: <b class="mono">${escapeHtml(c.barcode || "—")}</b></span>
+              <span>${escapeHtml(c.category || "Общее")}</span>
             </div>
-            <div style="font-size:0.88rem; margin-bottom:8px;">
-              Должно быть по базе: <b>${c.systemQty} ${escapeHtml(c.unit)}</b>
-            </div>
-            <div class="rev-fact-box">
-              <span style="font-size:0.82rem; font-weight:700; color:var(--text-muted);">Факт:</span>
-              <div style="display:flex; align-items:center; gap:6px;">
-                <button type="button" class="btn btn-sm" onclick="stepRevisionFact('${c.productId}', -1)">−1</button>
-                <input type="number" step="any" min="0" class="input" style="width:94px; text-align:center; padding:7px 8px; font-weight:700;"
-                  placeholder="0" value="${c.factQty === "" ? "" : c.factQty}"
-                  oninput="setRevisionFact('${c.productId}', this.value)" />
-                <button type="button" class="btn btn-sm" onclick="stepRevisionFact('${c.productId}', 1)">+1</button>
+            <div class="rev-compare-grid">
+              <div class="rev-sys-box">
+                <div class="rev-sys-label">По базе</div>
+                <div class="rev-sys-val">${c.systemQty} <span style="font-size:0.8rem; font-weight:600; color:var(--text-muted);">${escapeHtml(c.unit)}</span></div>
               </div>
+              <div class="rev-fact-box">
+                <div class="rev-sys-label" style="text-align:center;">Факт</div>
+                <div class="rev-fact-controls">
+                  <button type="button" class="btn btn-step" onclick="stepRevisionFact('${c.productId}', -1)">−</button>
+                  <input type="number" step="any" min="0" class="input" style="flex:1; min-width:56px; text-align:center; padding:8px 4px; font-size:1.1rem; font-weight:800;"
+                    placeholder="—" value="${c.factQty === "" ? "" : c.factQty}"
+                    oninput="setRevisionFact('${c.productId}', this.value)" />
+                  <button type="button" class="btn btn-step" onclick="stepRevisionFact('${c.productId}', 1)">+</button>
+                </div>
+              </div>
+            </div>
+            <div class="rev-quick-row">
+              <button type="button" class="btn btn-sm" onclick="setRevisionMatchSystem('${c.productId}')">✓ Совпадает (${c.systemQty})</button>
+              <button type="button" class="btn btn-sm" onclick="setRevisionFact('${c.productId}', ''); renderRevisionCards();">Сброс</button>
             </div>
           </div>
         `;
