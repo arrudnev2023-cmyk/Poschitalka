@@ -698,6 +698,177 @@
       background: rgba(37, 99, 235, 0.07);
     }
 
+  
+    /* ===== База штрихкодов (в стиле СкладПро) ===== */
+    #barcode-db-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      box-sizing: border-box;
+    }
+    #barcode-db-modal.open { display: flex; }
+    #barcode-db-panel {
+      width: min(640px, 100%);
+      max-height: calc(100dvh - 24px);
+      overflow-y: auto;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    }
+    .bcdb-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .bcdb-header h2 { margin: 0; font-size: 1.15rem; color: var(--text); }
+    .bcdb-badge {
+      background: var(--info-bg);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .bcdb-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .bcdb-card h3 { margin: 0 0 6px; font-size: 0.95rem; color: var(--text); }
+    .bcdb-card p { margin: 0 0 8px; font-size: 0.82rem; color: var(--text-muted); line-height: 1.4; }
+    #barcode-import-text {
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 86px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      margin: 6px 0;
+      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      resize: vertical;
+    }
+    .bcdb-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .bcdb-row input {
+      flex: 1;
+      min-width: 140px;
+      box-sizing: border-box;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .bcdb-btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .bcdb-btn:active { transform: scale(0.98); }
+    .bcdb-btn-primary { background: var(--primary); color: #fff; }
+    .bcdb-btn-primary:hover { background: var(--primary-hover); }
+    .bcdb-btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .bcdb-btn-success { background: var(--success); color: #fff; }
+    .bcdb-btn-danger { background: var(--danger); color: #fff; }
+    #bcdb-status {
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin: 8px 0 12px;
+      font-size: 0.85rem;
+      color: var(--text);
+      display: none;
+    }
+    #bcdb-status.show { display: block; }
+    #bcdb-status.success { background: var(--success-bg); color: var(--success); border-color: var(--success); }
+    #bcdb-status.error { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+    #bcdb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 42vh;
+      overflow-y: auto;
+      margin-top: 8px;
+      padding-right: 2px;
+    }
+    .bcdb-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .bcdb-item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .bcdb-code-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--info-bg);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .bcdb-art-pill {
+      font-size: 0.78rem;
+      color: var(--success);
+      background: var(--success-bg);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .bcdb-item-name { font-size: 0.92rem; color: var(--text); line-height: 1.35; word-break: break-word; }
+    .bcdb-item-actions { display: flex; gap: 6px; justify-content: flex-end; }
+    .bcdb-mini-btn {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .bcdb-edit-form { display: flex; flex-direction: column; gap: 6px; }
+    .bcdb-edit-form input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+    }
+
   </style>
 </head>
 <body>
@@ -721,6 +892,7 @@
     </nav>
 
     <div class="header-actions">
+      <button class="btn btn-secondary" id="openBarcodeDbBtn" type="button" title="База штрихкодов">🏷️ Штрихкоды</button>
       <button class="btn btn-icon" id="themeToggle" title="Переключить тему">🌙</button>
     </div>
   </header>
@@ -3646,5 +3818,351 @@
     applyTheme(localStorage.getItem("skladpro_theme") || "light");
     renderAll();
   </script>
+
+  <!-- Модальное окно: База штрихкодов (как в RecountPro, в стиле СкладПро) -->
+  <section id="barcode-db-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="barcode-db-title">
+    <div id="barcode-db-panel">
+      <div class="bcdb-header">
+        <h2 id="barcode-db-title">🏷️ База штрихкодов</h2>
+        <span class="bcdb-badge">Записей: <span id="barcode-db-count">0</span></span>
+      </div>
+
+      <div id="bcdb-status" role="status"></div>
+
+      <div class="bcdb-card">
+        <h3>➕ Добавить штрихкод вручную</h3>
+        <div class="bcdb-row">
+          <input id="bcdb-add-code" type="text" inputmode="numeric" placeholder="Штрихкод (например 4600605026533)">
+          <input id="bcdb-add-name" type="text" placeholder="Название товара">
+        </div>
+        <div class="bcdb-row">
+          <button id="bcdb-add-btn" class="bcdb-btn bcdb-btn-success" type="button" style="width:100%;">Добавить в базу</button>
+        </div>
+      </div>
+
+      <div class="bcdb-card">
+        <h3>📥 Импорт из заметок / файла</h3>
+        <p>Вставьте список вида <code>"4600605026533": "Молоко простоквашино"</code> или выберите файл (.txt / .json / .csv):</p>
+        <textarea id="barcode-import-text" placeholder='"4600605026533": "Молоко простоквашино"&#10;"4810268035258": "Сыр российский"'></textarea>
+        <div class="bcdb-row">
+          <button id="barcode-import-run" class="bcdb-btn bcdb-btn-primary" type="button" style="flex:1;">Загрузить список</button>
+          <button id="barcode-import-file-btn" class="bcdb-btn bcdb-btn-secondary" type="button">Из файла</button>
+          <button id="bcdb-export-btn" class="bcdb-btn bcdb-btn-secondary" type="button">Экспорт в заметки</button>
+        </div>
+        <input id="barcode-import-file" type="file" accept=".txt,.json,.csv,text/plain,application/json" style="display:none">
+      </div>
+
+      <div class="bcdb-card">
+        <h3>📋 Сохранённые штрихкоды</h3>
+        <div class="bcdb-row" style="position:relative;">
+          <input id="bcdb-search" type="text" placeholder="Поиск по штрихкоду или названию…" style="padding-right:38px;">
+          <button id="bcdb-search-clear" type="button" aria-label="Очистить поиск" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);font-size:20px;line-height:1;cursor:pointer;padding:4px 8px;">×</button>
+        </div>
+        <div id="bcdb-list"></div>
+      </div>
+
+      <div class="bcdb-row">
+        <button id="bcdb-close" class="bcdb-btn bcdb-btn-secondary" type="button" style="width:100%;">Закрыть</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+  /* ===== База штрихкодов (IndexedDB RecountProBarcodeDB) ===== */
+  (function() {
+    const BARCODE_DB_NAME = 'RecountProBarcodeDB';
+    const BARCODE_DB_VERSION = 1;
+    const BARCODE_STORE = 'barcodeLinks';
+    let barcodeDbPromise = null;
+
+    function openBarcodeDB() {
+      if (barcodeDbPromise) return barcodeDbPromise;
+      barcodeDbPromise = new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) {
+          reject(new Error('В этом браузере недоступно локальное хранилище.'));
+          return;
+        }
+        const request = indexedDB.open(BARCODE_DB_NAME, BARCODE_DB_VERSION);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains(BARCODE_STORE)) {
+            const store = db.createObjectStore(BARCODE_STORE, { keyPath: 'barcode' });
+            store.createIndex('productCode', 'productCode', { unique: false });
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error('Не удалось открыть базу штрихкодов.'));
+      });
+      return barcodeDbPromise;
+    }
+
+    function barcodeDBPut(record) {
+      return openBarcodeDB().then(db => new Promise((resolve, reject) => {
+        const tx = db.transaction(BARCODE_STORE, 'readwrite');
+        tx.objectStore(BARCODE_STORE).put(record);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error || new Error('Не удалось сохранить штрихкод.'));
+      }));
+    }
+
+    function barcodeDBGetAll() {
+      return openBarcodeDB().then(db => new Promise((resolve, reject) => {
+        const req = db.transaction(BARCODE_STORE, 'readonly').objectStore(BARCODE_STORE).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      }));
+    }
+
+    function barcodeDBDelete(barcode) {
+      return openBarcodeDB().then(db => new Promise((resolve, reject) => {
+        const tx = db.transaction(BARCODE_STORE, 'readwrite');
+        tx.objectStore(BARCODE_STORE).delete(String(barcode));
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      }));
+    }
+
+    function barcodeDBBulkPut(records) {
+      return openBarcodeDB().then(db => new Promise((resolve, reject) => {
+        const tx = db.transaction(BARCODE_STORE, 'readwrite');
+        const store = tx.objectStore(BARCODE_STORE);
+        for (const rec of records) store.put(rec);
+        tx.oncomplete = () => resolve(records.length);
+        tx.onerror = () => reject(tx.error || new Error('Ошибка массовой записи в базу.'));
+      }));
+    }
+
+    function normalizeBc(v) { return String(v || '').replace(/\D/g, ''); }
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function setBcdbStatus(message, type = '') {
+      const el = document.getElementById('bcdb-status');
+      if (!el) return;
+      if (!message) { el.className = ''; el.textContent = ''; return; }
+      el.textContent = message;
+      el.className = 'show ' + type;
+    }
+
+    async function updateBarcodeDbCount() {
+      try {
+        const db = await openBarcodeDB();
+        const req = db.transaction(BARCODE_STORE, 'readonly').objectStore(BARCODE_STORE).count();
+        req.onsuccess = () => {
+          const el = document.getElementById('barcode-db-count');
+          if (el) el.textContent = String(req.result || 0);
+        };
+      } catch (_) {}
+    }
+
+    function parseBarcodeDictionaryText(rawText) {
+      const text = String(rawText || '').trim();
+      const map = new Map();
+      if (!text) return map;
+      try {
+        const jsonCandidate = text.startsWith('{') ? text : `{${text.replace(/,\s*$/, '')}}`;
+        const parsed = JSON.parse(jsonCandidate);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          for (const [k, v] of Object.entries(parsed)) {
+            const bc = normalizeBc(k);
+            const name = String(v || '').trim();
+            if (bc.length >= 4 && name) map.set(bc, name);
+          }
+          if (map.size > 0) return map;
+        }
+      } catch (_) {}
+      const pairRegex = /["'«]?(\d{4,18})["'»]?\s*[:=;\-	]\s*["'«]?([^"
+]+?)["'»]?\s*,?\s*$/gm;
+      let m;
+      while ((m = pairRegex.exec(text)) !== null) {
+        const bc = normalizeBc(m[1]);
+        const name = String(m[2] || '').replace(/^["'«]+|["'»,]+$/g, '').trim();
+        if (bc.length >= 4 && name) map.set(bc, name);
+      }
+      return map;
+    }
+
+    async function renderBarcodeDbList(filter = '') {
+      const container = document.getElementById('bcdb-list');
+      if (!container) return;
+      const all = await barcodeDBGetAll();
+      all.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      const q = String(filter || '').toLowerCase().trim();
+      const filtered = q
+        ? all.filter(r =>
+            String(r.barcode || '').includes(q) ||
+            String(r.productName || '').toLowerCase().includes(q) ||
+            String(r.productCode || '').toLowerCase().includes(q)
+          )
+        : all;
+
+      if (!filtered.length) {
+        container.innerHTML = `<div style="color:var(--text-muted);font-size:.86rem;padding:8px 2px;">${
+          all.length ? 'По вашему запросу ничего не найдено.' : 'База пока пуста. Добавьте штрихкод выше или вставьте список из заметок.'
+        }</div>`;
+        return;
+      }
+
+      container.innerHTML = '';
+      filtered.forEach(rec => {
+        const card = document.createElement('div');
+        card.className = 'bcdb-item';
+
+        const renderViewMode = () => {
+          const artBadge = rec.productCode
+            ? `<span class="bcdb-art-pill">Арт: ${esc(rec.productCode)}</span>`
+            : '';
+          card.innerHTML = `
+            <div class="bcdb-item-top">
+              <span class="bcdb-code-pill">${esc(rec.barcode)}</span>
+              ${artBadge}
+            </div>
+            <div class="bcdb-item-name">${esc(rec.productName || 'Без названия')}</div>
+            <div class="bcdb-item-actions">
+              <button type="button" class="bcdb-mini-btn bcdb-btn-secondary" data-action="edit">✏️ Изменить</button>
+              <button type="button" class="bcdb-mini-btn bcdb-btn-danger" data-action="del">🗑 Удалить</button>
+            </div>
+          `;
+          card.querySelector('[data-action="edit"]').onclick = () => renderEditMode();
+          card.querySelector('[data-action="del"]').onclick = async () => {
+            if (!confirm(`Удалить штрихкод ${rec.barcode}?`)) return;
+            await barcodeDBDelete(rec.barcode);
+            await updateBarcodeDbCount();
+            await renderBarcodeDbList(document.getElementById('bcdb-search')?.value || '');
+            setBcdbStatus(`Штрихкод ${rec.barcode} удалён.`, 'success');
+          };
+        };
+
+        const renderEditMode = () => {
+          card.innerHTML = `
+            <div class="bcdb-edit-form">
+              <input type="text" inputmode="numeric" class="edit-bc" value="${esc(rec.barcode)}" placeholder="Штрихкод">
+              <input type="text" class="edit-name" value="${esc(rec.productName || '')}" placeholder="Название товара">
+              <div class="bcdb-item-actions">
+                <button type="button" class="bcdb-mini-btn bcdb-btn-success" data-action="save">💾 Сохранить</button>
+                <button type="button" class="bcdb-mini-btn bcdb-btn-secondary" data-action="cancel">Отмена</button>
+              </div>
+            </div>
+          `;
+          card.querySelector('[data-action="cancel"]').onclick = () => renderViewMode();
+          card.querySelector('[data-action="save"]').onclick = async () => {
+            const newBc = normalizeBc(card.querySelector('.edit-bc').value);
+            const newName = card.querySelector('.edit-name').value.trim();
+            if (newBc.length < 4) { setBcdbStatus('Штрихкод должен содержать минимум 4 цифры.', 'error'); return; }
+            if (!newName) { setBcdbStatus('Введите название товара.', 'error'); return; }
+            if (newBc !== rec.barcode) await barcodeDBDelete(rec.barcode);
+            await barcodeDBPut({ barcode: newBc, productCode: rec.productCode || '', productName: newName, updatedAt: Date.now() });
+            await updateBarcodeDbCount();
+            await renderBarcodeDbList(document.getElementById('bcdb-search')?.value || '');
+            setBcdbStatus(`Запись ${newBc} обновлена.`, 'success');
+          };
+        };
+
+        renderViewMode();
+        container.appendChild(card);
+      });
+    }
+
+    async function importBarcodeBaseFromText(rawText) {
+      const pairs = parseBarcodeDictionaryText(rawText);
+      if (!pairs.size) {
+        setBcdbStatus('Не удалось распознать строки. Формат: "4600605026533": "Название товара"', 'error');
+        return;
+      }
+      const now = Date.now();
+      const records = [];
+      for (const [barcode, productName] of pairs.entries()) {
+        records.push({ barcode, productCode: '', productName, updatedAt: now });
+      }
+      try {
+        await barcodeDBBulkPut(records);
+        await updateBarcodeDbCount();
+        await renderBarcodeDbList(document.getElementById('bcdb-search')?.value || '');
+        setBcdbStatus(`Загружено в базу: ${records.length} шт.`, 'success');
+      } catch (e) {
+        setBcdbStatus(e.message || 'Ошибка при импорте базы.', 'error');
+      }
+    }
+
+    async function openBarcodeDbModal() {
+      const modal = document.getElementById('barcode-db-modal');
+      if (!modal) return;
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      setBcdbStatus('');
+      await updateBarcodeDbCount();
+      await renderBarcodeDbList(document.getElementById('bcdb-search')?.value || '');
+    }
+
+    function closeBarcodeDbModal() {
+      const modal = document.getElementById('barcode-db-modal');
+      if (!modal) return;
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+
+    function bind() {
+      document.getElementById('openBarcodeDbBtn')?.addEventListener('click', openBarcodeDbModal);
+      document.getElementById('bcdb-close')?.addEventListener('click', closeBarcodeDbModal);
+      document.getElementById('barcode-db-modal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'barcode-db-modal') closeBarcodeDbModal();
+      });
+      document.getElementById('bcdb-add-btn')?.addEventListener('click', async () => {
+        const codeEl = document.getElementById('bcdb-add-code');
+        const nameEl = document.getElementById('bcdb-add-name');
+        const bc = normalizeBc(codeEl?.value || '');
+        const name = (nameEl?.value || '').trim();
+        if (bc.length < 4) { setBcdbStatus('Введите корректный штрихкод (минимум 4 цифры).', 'error'); return; }
+        if (!name) { setBcdbStatus('Введите название товара.', 'error'); return; }
+        await barcodeDBPut({ barcode: bc, productCode: '', productName: name, updatedAt: Date.now() });
+        if (codeEl) codeEl.value = '';
+        if (nameEl) nameEl.value = '';
+        await updateBarcodeDbCount();
+        await renderBarcodeDbList(document.getElementById('bcdb-search')?.value || '');
+        setBcdbStatus(`Добавлен штрихкод ${bc} → «${name}».`, 'success');
+      });
+      document.getElementById('barcode-import-run')?.addEventListener('click', async () => {
+        const box = document.getElementById('barcode-import-text');
+        await importBarcodeBaseFromText(box?.value || '');
+        if (box) box.value = '';
+      });
+      document.getElementById('barcode-import-file-btn')?.addEventListener('click', () => {
+        document.getElementById('barcode-import-file')?.click();
+      });
+      document.getElementById('barcode-import-file')?.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        await importBarcodeBaseFromText(await file.text());
+      });
+      document.getElementById('bcdb-export-btn')?.addEventListener('click', async () => {
+        const all = await barcodeDBGetAll();
+        if (!all.length) { setBcdbStatus('База пуста — нечего экспортировать.', 'error'); return; }
+        const textOut = all.map(r => `"${r.barcode}": "${String(r.productName || '').replace(/"/g, '\"')}"`).join('
+');
+        const box = document.getElementById('barcode-import-text');
+        if (box) box.value = textOut;
+        try {
+          await navigator.clipboard.writeText(textOut);
+          setBcdbStatus(`Скопировано ${all.length} записей в буфер обмена.`, 'success');
+        } catch (_) {
+          setBcdbStatus(`Сформировано ${all.length} записей в поле выше.`, 'success');
+        }
+      });
+      document.getElementById('bcdb-search')?.addEventListener('input', (e) => renderBarcodeDbList(e.target.value));
+      document.getElementById('bcdb-search-clear')?.addEventListener('click', () => {
+        const box = document.getElementById('bcdb-search');
+        if (box) { box.value = ''; box.focus(); }
+        renderBarcodeDbList('');
+      });
+      updateBarcodeDbCount();
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind, { once: true });
+    else bind();
+  })();
+  </script>
+
 </body>
 </html>
