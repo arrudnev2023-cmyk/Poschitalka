@@ -1316,6 +1316,30 @@
     .order-line-card.is-partial {
       border-left: 4px solid var(--warning);
     }
+    .order-line-card.is-active-focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25), 0 8px 20px rgba(15, 23, 42, 0.12);
+      background: var(--surface);
+      animation: cardFocusPulse 1.6s ease;
+    }
+    @keyframes cardFocusPulse {
+      0% { transform: scale(1.015); }
+      45% { transform: scale(1); }
+      100% { transform: scale(1); }
+    }
+    .order-last-added-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      background: var(--info-bg);
+      border: 1px solid rgba(37, 99, 235, 0.35);
+      font-size: 0.88rem;
+    }
     .order-line-top {
       display: flex;
       align-items: flex-start;
@@ -3362,6 +3386,42 @@
       }).join("") + `<button type="button" class="btn btn-sm" onclick="createNewOrder()" style="margin-left:auto;">+ Заказ</button>`;
     }
 
+    let focusedOrderItemId = null;
+    let focusClearTimer = null;
+
+    function focusOrderCard(productId, statusText = "") {
+      focusedOrderItemId = productId;
+      if (statusText) {
+        getActiveOrder()._lastAddedInfo = { productId, text: statusText, at: Date.now() };
+      }
+      if (focusClearTimer) clearTimeout(focusClearTimer);
+      focusClearTimer = setTimeout(() => {
+        focusedOrderItemId = null;
+        document.querySelectorAll(".order-line-card.is-active-focus").forEach(el => {
+          el.classList.remove("is-active-focus");
+        });
+      }, 3200);
+
+      setTimeout(() => {
+        const card = document.getElementById("order-card-" + productId);
+        if (card) {
+          card.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }, 60);
+    }
+
+    function jumpToFocusedOrderCard() {
+      const ord = getActiveOrder();
+      const targetId = focusedOrderItemId || (ord._lastAddedInfo && ord._lastAddedInfo.productId);
+      if (!targetId) return;
+      focusedOrderItemId = targetId;
+      renderShipping();
+      setTimeout(() => {
+        const card = document.getElementById("order-card-" + targetId);
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 40);
+    }
+
     function addTaskToOrder() {
       const ord = getActiveOrder();
       const q = document.getElementById("ship-search").value.trim();
@@ -3370,26 +3430,36 @@
       const p = findProductByQuery(q);
       if (!p) { showToast("Товар не найден в базе", "error"); return; }
 
+      let isNew = false;
       const existing = ord.items.find(x => x.productId === p.id);
       if (existing) {
         existing.needQty = Number((existing.needQty + needQty).toFixed(3));
       } else {
+        isNew = true;
         ord.items.unshift({
           productId: p.id, name: p.name, barcode: p.barcode || "", unit: p.unit || "шт",
           needQty: Number(needQty.toFixed(3)), pickedQty: 0
         });
       }
+      const curItem = ord.items.find(x => x.productId === p.id);
+      const actionLabel = isNew
+        ? `Добавлена карточка: ${p.name} · надо ${curItem.needQty} ${curItem.unit}`
+        : `Обновлена карточка: ${p.name} · надо ${curItem.needQty} ${curItem.unit}`;
+
       document.getElementById("ship-search").value = "";
       document.getElementById("ship-need-qty").value = 1;
+      focusOrderCard(p.id, actionLabel);
       saveDB();
       renderShipping();
-      showToast(`В ${ord.orderNum || "заказ"}: ${p.name} (надо ${needQty})`, "success");
+      showToast(`${isNew ? "Добавлено" : "Обновлено"} в ${ord.orderNum || "заказ"}: ${p.name} (надо ${curItem.needQty})`, "success");
     }
 
     function addOrIncrementOrderPick(prod, addPicked = 1) {
       const ord = getActiveOrder();
+      let isNew = false;
       let item = ord.items.find(x => x.productId === prod.id);
       if (!item) {
+        isNew = true;
         item = {
           productId: prod.id, name: prod.name, barcode: prod.barcode || "", unit: prod.unit || "шт",
           needQty: addPicked, pickedQty: addPicked
@@ -3398,9 +3468,14 @@
       } else {
         item.pickedQty = Number((item.pickedQty + addPicked).toFixed(3));
       }
+      const actionLabel = isNew
+        ? `Пикнуто и создана карточка: ${prod.name} · собрано ${item.pickedQty} ${item.unit}`
+        : `Пикнуто повторно: ${prod.name} · собрано ${item.pickedQty} ${item.unit}`;
+
+      focusOrderCard(prod.id, actionLabel);
       saveDB();
       renderShipping();
-      showToast(`Собрано в ${ord.orderNum || "заказ"}: ${prod.name} (итого ${item.pickedQty})`, "success");
+      showToast(`${isNew ? "Создана карточка" : "Собрано"} в ${ord.orderNum || "заказ"}: ${prod.name} (итого ${item.pickedQty})`, "success");
     }
 
     function setOrderNeedQty(productId, val) {
@@ -3558,12 +3633,23 @@
       document.getElementById("ship-sum-picked").textContent = Number(sumPicked.toFixed(2));
 
       const box = document.getElementById("shipping-order-list");
+      const lastInfo = ord._lastAddedInfo && ord._lastAddedInfo.productId && items.some(x => x.productId === ord._lastAddedInfo.productId)
+        ? ord._lastAddedInfo
+        : null;
+      const bannerHtml = lastInfo
+        ? `<div class="order-last-added-banner">
+             <div><span class="badge badge-info" style="margin-right:6px;">Последний</span><b>${escapeHtml(lastInfo.text)}</b></div>
+             <button type="button" class="btn btn-primary btn-sm" onclick="jumpToFocusedOrderCard()">🎯 К карточке</button>
+           </div>`
+        : "";
+
       if (!items.length) {
-        box.innerHTML = `<div class="empty-state">Заказ пуст. Найдите товар по названию выше или отсканируйте штрихкод.</div>`;
+        box.innerHTML = `${bannerHtml}<div class="empty-state">Заказ пуст. Найдите товар по названию выше или отсканируйте штрихкод.</div>`;
       } else {
         box.innerHTML = `
+          ${bannerHtml}
           <div class="order-cards-grid">
-            ${items.map(i => {
+            ${items.map((i, idx) => {
               const p = db.products.find(x => x.id === i.productId);
               const stockQty = p ? Number(p.qty || 0) : 0;
               const reservedOther = getReservedQty(i.productId, ord.id);
@@ -3585,13 +3671,16 @@
                 cardClass = "is-partial";
                 stBadge = `<span class="badge badge-warn">Осталось ${leftToPick} ${escapeHtml(unit)}</span>`;
               }
+              if (focusedOrderItemId === i.productId) {
+                cardClass += " is-active-focus";
+              }
 
               const codesText = p ? getProductBarcodes(p).join(", ") : (i.barcode || "");
               const skuText = p && p.sku ? `Арт: ${p.sku}` : "";
-              const metaLine = [skuText, codesText ? `ШК: ${codesText}` : ""].filter(Boolean).join(" · ");
+              const metaLine = [`#${idx + 1}`, skuText, codesText ? `ШК: ${codesText}` : ""].filter(Boolean).join(" · ");
 
               return `
-                <div class="order-line-card ${cardClass}">
+                <div id="order-card-${i.productId}" class="order-line-card ${cardClass}">
                   <div class="order-line-top">
                     <div style="min-width:0;">
                       <div class="order-line-title">${escapeHtml(i.name)}</div>
@@ -4463,7 +4552,7 @@
             <td>
               <div style="display:flex; gap:4px;">
                 <button class="btn btn-sm" title="В приемку" onclick="addProductToReception(db.products.find(x=>x.id==='${p.id}'), 1)">🚚</button>
-                <button class="btn btn-sm" title="В заказ" onclick="addOrIncrementOrderPick(db.products.find(x=>x.id==='${p.id}'), 1); switchView('shipping');">📦</button>
+                <button class="btn btn-sm" title="В заказ" onclick="addOrIncrementOrderPick(db.products.find(x=>x.id==='${p.id}'), 1); switchView('shipping'); jumpToFocusedOrderCard();">📦</button>
                 <button class="btn btn-sm" title="Изменить" onclick="openProductModal('${p.id}')">✏️</button>
                 <button class="btn btn-sm" title="Удалить" onclick="deleteProduct('${p.id}')">🗑️</button>
               </div>
